@@ -29,6 +29,7 @@ const spellcheckSkipWords = [
   "logger",
   "vscode",
   "ssh2",
+  "aes256",
   "tsconfig",
   "prepublish",
   "bastion",
