@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ----------------------------------------
 
-## [1.10.3] - UNRELEASED [SMALL-BUGFIXES]
+## [1.10.3] - 2026-12-05 [SMALL-BUGFIXES]
 
 ### Added
 - Increased code test coverage.
