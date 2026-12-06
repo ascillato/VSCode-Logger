@@ -80,18 +80,20 @@ Visit the [Marketplace page](https://marketplace.visualstudio.com/items?itemName
 
 ## SSH post-quantum migration
 
-SSH connections prefer the hybrid `mlkem768x25519-sha256` key exchange. The device and any bastion negotiate independently. If a server lacks this algorithm, the extension can use a classical key exchange and shows a warning the first time it does so for that endpoint in a VS Code session. The **Embedded Logger SSH** Output channel records the negotiated key exchange, host key algorithm, and any successful RSA user authentication.
+SSH connections prefer hybrid post-quantum key exchange. The device and any bastion negotiate independently. When a server has no compatible hybrid algorithm, the extension can use classical key exchange and shows a warning the first time it does so for that endpoint in a VS Code session. The **Embedded Logger SSH** Output channel records the negotiated key exchange, host key algorithm, and any successful RSA user authentication.
+
+Supported hybrid key exchanges include the RFC 10042 ML-KEM methods `mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, and `mlkem1024nistp384-sha384`. The extension also supports `sntrup761x25519-sha512` and `sntrup761x25519-sha512@openssh.com`.
 
 When the channel has entries, **Show SSH Output** appears immediately before **Ping Configured Devices** in the Devices toolbar and opens the channel.
 
 | VS Code user setting | Default | Effect |
 | --- | --- | --- |
-| `embeddedLogger.ssh.requirePostQuantumKeyExchange` | `false` | Require `mlkem768x25519-sha256` on both the device and bastion connections. |
+| `embeddedLogger.ssh.requirePostQuantumKeyExchange` | `false` | Require a supported hybrid key exchange on both the device and bastion connections. |
 | `embeddedLogger.ssh.rejectRsaAuthentication` | `false` | Reject RSA host keys and configured RSA user keys on both connections. |
 
-To edit the RSA policy from the extension, open **Embedded Logger: Edit Devices Configuration**, select **Reject RSA authentication** under **Defaults**, and click **Save changes**. This user setting applies to all device and bastion connections.
+To edit these policies from the extension, open **Embedded Logger: Edit Devices Configuration**, choose **Require Post-Quantum Key Exchange** or **Reject RSA authentication** under **Defaults**, and click **Save changes**. Both user settings apply to all device and bastion connections.
 
-Hybrid key exchange protects the session keys. Host and user authentication still use classical signatures. Enable the required key exchange setting once all SSH servers on the connection path support it, for example OpenSSH 9.9 or later. To phase out RSA, rotate host and user keys first. Verify replacement host fingerprints through a trusted channel and update the corresponding device or bastion fingerprints before enabling the RSA policy. Ed25519 is an alternative to RSA for classical authentication.
+Host and user authentication support the plain `ssh-mldsa44-ed25519` keys used by OpenSSH 10.6, including passphrase-protected OpenSSH private keys. For user authentication, select the matching private key in the Device Manager. The extension keeps its existing host-key preference when a server offers a compatible classical host key, which preserves pinned fingerprints. A server that offers exclusively the supported composite host key can negotiate it. Verify replacement host fingerprints through a trusted channel and update the corresponding device or bastion fingerprints when rotating keys.
 
 ## AI / MCP integration
 

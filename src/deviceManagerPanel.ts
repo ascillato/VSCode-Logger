@@ -20,7 +20,8 @@ import {
 } from './localization';
 
 const defaultLogCommandValue = 'tail -F /var/log/syslog';
-const rejectRsaAuthenticationSetting = 'ssh.rejectRsaAuthentication';
+const sshSecuritySettings = ['requirePostQuantumKeyExchange', 'rejectRsaAuthentication'] as const;
+type SshSecuritySettings = Partial<Record<(typeof sshSecuritySettings)[number], boolean>>;
 const importedSettingsKeys = [
   'embeddedLogger.defaultPort',
   'embeddedLogger.defaultLogCommand',
@@ -37,13 +38,12 @@ const importedSettingsKeys = [
 
 type IncomingMessage =
   | { type: 'requestState' }
-  | {
+  | (SshSecuritySettings & {
       type: 'save';
       defaults: DefaultsPayload;
       groups: GroupPayload[];
       devices: DevicePayload[];
-      rejectRsaAuthentication?: boolean;
-    }
+    })
   | { type: 'editJson' }
   | { type: 'clearPasswords' }
   | { type: 'clearDevicePassword'; deviceId: string }
@@ -158,12 +158,7 @@ export class DeviceManagerPanel {
             this.postInitialState();
             break;
           case 'save':
-            void this.saveConfiguration(
-              message.defaults,
-              message.groups,
-              message.devices,
-              message.rejectRsaAuthentication
-            );
+            void this.saveConfiguration(message.defaults, message.groups, message.devices, message);
             break;
           case 'editJson':
             void vscode.commands.executeCommand('workbench.action.openSettingsJson');
@@ -192,7 +187,9 @@ export class DeviceManagerPanel {
     );
     this.disposables.push(
       vscode.workspace.onDidChangeConfiguration((event) => {
-        if (event.affectsConfiguration(`embeddedLogger.${rejectRsaAuthenticationSetting}`)) {
+        if (
+          sshSecuritySettings.some((key) => event.affectsConfiguration(`embeddedLogger.ssh.${key}`))
+        ) {
           this.postSshSecurityState();
         }
       })
@@ -254,6 +251,15 @@ export class DeviceManagerPanel {
         return `<option value="${e(language)}">${e(languageNames[language])}</option>`;
       })
       .join('');
+    const sshSecurityCheckboxes = sshSecuritySettings
+      .map((key) => {
+        const description = e(strings.sshSecurity[`${key}Description`]);
+        return `<label class="field checkbox" title="${description}">
+            <input type="checkbox" id="${key}" aria-description="${description}" disabled />
+            <span>${e(strings.sshSecurity[key])}</span>
+          </label>`;
+      })
+      .join('\n          ');
 
     return `<!DOCTYPE html>
 <html lang="${e(strings.htmlLang)}">
@@ -314,15 +320,7 @@ export class DeviceManagerPanel {
             <input type="checkbox" id="defaultEnableSftpExplorer" />
             <span>${e(dm.enableSftpExplorer)}</span>
           </label>
-          <label class="field checkbox" title="${e(strings.sshSecurity.rejectRsaAuthenticationDescription)}">
-            <input
-              type="checkbox"
-              id="rejectRsaAuthentication"
-              aria-description="${e(strings.sshSecurity.rejectRsaAuthenticationDescription)}"
-              disabled
-            />
-            <span>${e(strings.sshSecurity.rejectRsaAuthentication)}</span>
-          </label>
+          ${sshSecurityCheckboxes}
           <label class="field checkbox">
             <input type="checkbox" id="defaultEnableWebBrowser" />
             <span>${e(dm.enableExternalWebBrowser)}</span>
@@ -482,7 +480,9 @@ export class DeviceManagerPanel {
     const config = vscode.workspace.getConfiguration('embeddedLogger');
     this.panel.webview.postMessage({
       type: 'sshSecurityState',
-      rejectRsaAuthentication: config.get<boolean>(rejectRsaAuthenticationSetting) === true,
+      ...Object.fromEntries(
+        sshSecuritySettings.map((key) => [key, config.get<boolean>(`ssh.${key}`) === true])
+      ),
     });
   }
 
@@ -490,7 +490,7 @@ export class DeviceManagerPanel {
     defaults: DefaultsPayload,
     groups: GroupPayload[],
     devices: DevicePayload[],
-    rejectRsaAuthentication?: boolean
+    sshSecurity: SshSecuritySettings
   ): Promise<void> {
     try {
       const { config, target } = this.importedSettingsAwaitingSave
@@ -603,14 +603,22 @@ export class DeviceManagerPanel {
         }
       }
 
-      if (typeof rejectRsaAuthentication === 'boolean') {
+      const changedSshSettings = sshSecuritySettings.filter(
+        (key) => typeof sshSecurity[key] === 'boolean'
+      );
+      if (changedSshSettings.length > 0) {
         const userConfig = vscode.workspace.getConfiguration('embeddedLogger');
-        await userConfig.update(
-          rejectRsaAuthenticationSetting,
-          rejectRsaAuthentication,
-          vscode.ConfigurationTarget.Global
-        );
-        this.postSshSecurityState();
+        try {
+          for (const key of changedSshSettings) {
+            await userConfig.update(
+              `ssh.${key}`,
+              sshSecurity[key],
+              vscode.ConfigurationTarget.Global
+            );
+          }
+        } finally {
+          this.postSshSecurityState();
+        }
       }
 
       this.panel.webview.postMessage({

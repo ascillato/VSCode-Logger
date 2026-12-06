@@ -22,6 +22,9 @@ export const ko: typeof en = {
     hu: '헝가리어',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: '양자 내성 키 교환 필수',
+    requirePostQuantumKeyExchangeDescription:
+      '모든 장치와 배스천에서 지원되는 하이브리드 양자 내성 키 교환을 요구합니다.',
     rejectRsaAuthentication: 'RSA 인증 거부',
     rejectRsaAuthenticationDescription:
       '모든 장치와 배스천의 RSA 호스트 키와 RSA 사용자 키를 거부합니다.',

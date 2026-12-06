@@ -3,6 +3,7 @@ import { Client, utils, type ConnectConfig } from 'ssh2';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TextDocumentChangeEvent } from 'vscode';
 import { registerSshSecurityDiagnostics, withSshSecurity } from '../../src/sshSecurity';
+import { mlKemKeyExchanges, sntrupKeyExchanges } from '../../src/sshAlgorithms.mjs';
 import {
   commands,
   createExtensionContext,
@@ -25,8 +26,11 @@ beforeEach(() => {
 afterEach(() => resetWorkspaceConfiguration());
 
 describe('SSH connection security', () => {
-  it('preserves the connection options with default policies', () => {
-    expect(withSshSecurity(new Client(), 'device', options)).toBe(options);
+  it('omits NTRU Prime when its provider is unavailable', () => {
+    expect(withSshSecurity(new Client(), 'device', options)).toEqual({
+      ...options,
+      algorithms: { kex: { remove: [...sntrupKeyExchanges] } },
+    });
   });
 
   it('sets both policies on device and bastion handshakes', async () => {
@@ -35,7 +39,7 @@ describe('SSH connection security', () => {
 
     for (const kind of ['device', 'bastion'] as const) {
       const { algorithms } = withSshSecurity(new Client(), kind, options);
-      expect(algorithms?.kex).toEqual(['mlkem768x25519-sha256']);
+      expect(algorithms?.kex).toEqual(mlKemKeyExchanges);
       const reject = algorithms?.serverHostKey?.remove;
       expect(['ssh-rsa', 'rsa-sha2-256', 'rsa-sha2-512'].every((name) => reject?.test(name))).toBe(
         true

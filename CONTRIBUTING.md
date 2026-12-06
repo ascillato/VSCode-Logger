@@ -88,9 +88,11 @@ The log session and log panel are intentionally modular: keep SSH orchestration 
 
 ### Working with SSH connections
 
+The Device Manager's **Require Post-Quantum Key Exchange** and **Reject RSA authentication** checkboxes update VS Code user settings, including when the device configuration is workspace-scoped.
+
 Route SSH Output through `src/sshSecurity.ts` so the Devices toolbar reflects whether the channel contains diagnostics.
 
-Apply the shared SSH policies and diagnostics in `src/sshSecurity.ts` to each device and bastion connection. The bundle adds the RFC 10042 hybrid key exchange to the pinned SSH dependency through `scripts/ssh2-bundle.mjs` and uses the Noble ML-KEM primitive. When updating the dependency or bundle, verify interoperability with an SSH server that advertises `mlkem768x25519-sha256`, along with classical fallback, the required-mode rejection path, and RSA rejection. Keep key-exchange status separate from host and user signature algorithms.
+Apply the shared SSH policies and diagnostics in `src/sshSecurity.ts` to each device and bastion connection. The bundle adds ML-KEM and NTRU Prime hybrid key exchange and OpenSSH ML-DSA/Ed25519 signatures to the pinned SSH dependency through `scripts/ssh2-bundle.mjs`. When changing the transport, verify compatibility against a server that requires hybrid key exchange and composite authentication. Check the packaged NTRU Prime module, classical fallback, and the strict key exchange and RSA policies. Keep key-exchange status separate from host and user signature algorithms.
 
 * The `ssh2` client is instantiated per session in `LogSession` or `SshTerminalSession`. When adding features such as key‑based authentication, port forwarding or custom terminal settings, configure the `Client` accordingly without blocking the UI thread. Always call `client.end()` and close streams in `dispose()` to release resources.
 * Do not hard‑code commands or credentials. Respect the `logCommand`, `showDefaultSshCommands`, and `sshCommands` specified by the user. Shared commands from `embeddedLogger.defaultSshCommands` should appear before device-specific commands only when that per-device flag is enabled. Validate user‑provided commands to avoid injection and verify host keys on connection.

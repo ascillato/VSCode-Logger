@@ -23,6 +23,9 @@ export const tr: typeof en = {
     hu: 'Macarca',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Kuantum sonrası anahtar değişimini zorunlu kıl',
+    requirePostQuantumKeyExchangeDescription:
+      'Tüm cihazlar ve atlama sunucuları için desteklenen bir hibrit kuantum sonrası anahtar değişimi gerektirir.',
     rejectRsaAuthentication: 'RSA kimlik doğrulamasını reddet',
     rejectRsaAuthenticationDescription:
       'Tüm cihazlar ve atlama sunucuları için RSA sunucu ve kullanıcı anahtarlarını reddeder.',

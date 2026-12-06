@@ -22,6 +22,9 @@ export const ja: typeof en = {
     hu: 'ハンガリー語',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: '耐量子鍵交換を必須にする',
+    requirePostQuantumKeyExchangeDescription:
+      'すべてのデバイスと踏み台に対応するハイブリッド耐量子鍵交換を必須にします。',
     rejectRsaAuthentication: 'RSA 認証を拒否',
     rejectRsaAuthenticationDescription:
       'すべてのデバイスと踏み台の RSA ホスト鍵および RSA ユーザー鍵を拒否します。',

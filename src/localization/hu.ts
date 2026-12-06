@@ -23,6 +23,9 @@ export const hu: typeof en = {
     hu: 'Magyar',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Posztkvantum-kulcscsere megkövetelése',
+    requirePostQuantumKeyExchangeDescription:
+      'Minden eszköznél és bástyagépnél támogatott hibrid posztkvantum-kulcscserét követel meg.',
     rejectRsaAuthentication: 'RSA-hitelesítés elutasítása',
     rejectRsaAuthenticationDescription:
       'Elutasítja az RSA-gépkulcsokat és az RSA-felhasználói kulcsokat minden eszköznél és bástyagépnél.',

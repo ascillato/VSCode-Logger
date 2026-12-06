@@ -20,6 +20,9 @@ export const en = {
     hu: 'Hungarian',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Require Post-Quantum Key Exchange',
+    requirePostQuantumKeyExchangeDescription:
+      'Require a supported hybrid post-quantum key exchange for all devices and bastions.',
     rejectRsaAuthentication: 'Reject RSA authentication',
     rejectRsaAuthenticationDescription:
       'Reject RSA host keys and RSA user keys for all devices and bastions.',

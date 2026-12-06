@@ -27,7 +27,7 @@ declare module 'ssh2' {
     keepaliveCountMax?: number;
     hostHash?: string;
     hostVerifier?: (key: string | Buffer) => boolean;
-    algorithms?: { kex?: string[]; serverHostKey?: { remove: RegExp } };
+    algorithms?: { kex?: string[] | { remove: string[] }; serverHostKey?: { remove: RegExp } };
   }
 
   export interface ClientChannel extends EventEmitter {

@@ -3,8 +3,14 @@ import { utils, type Client, type ConnectConfig } from 'ssh2';
 import { localize } from './localization';
 import type { HostEndpoint } from './hostEndpoints';
 import { HostKeyVerifier } from './logSession/hostKeyVerifier';
+import {
+  hybridKeyExchanges,
+  mlKemKeyExchanges,
+  sntrup761,
+  sntrupKeyExchanges,
+} from './sshAlgorithms.mjs';
 
-const hybridKeyExchange = 'mlkem768x25519-sha256';
+const acceptedHybridExchanges = new Set<string>(hybridKeyExchanges);
 const rsaAlgorithm = /^(?:ssh-rsa|rsa-sha2-(?:256|512))$/;
 const outputAvailableContext = 'embeddedLogger.sshOutputAvailable';
 let writeDiagnostic: ((level: 'info' | 'warn', message: string) => void) | undefined;
@@ -87,7 +93,7 @@ export function withSshSecurity<T extends ConnectConfig>(
   client.on('handshake', ({ kex, serverHostKey }) => {
     const values = { endpoint, kex, serverHostKey };
     writeDiagnostic?.('info', localize('sshSecurity.negotiated', values));
-    if (kex !== hybridKeyExchange && writeDiagnostic) {
+    if (!acceptedHybridExchanges.has(kex) && writeDiagnostic) {
       const message = localize('sshSecurity.classicalKeyExchange', values);
       writeDiagnostic('warn', message);
       const warningKey = `${kind}:${address}`;
@@ -107,11 +113,15 @@ export function withSshSecurity<T extends ConnectConfig>(
     }
   });
 
-  if (requireHybrid || rejectRsa) {
+  if (requireHybrid || rejectRsa || !sntrup761) {
     return {
       ...options,
       algorithms: {
-        kex: requireHybrid ? [hybridKeyExchange] : undefined,
+        kex: requireHybrid
+          ? [...(sntrup761 ? hybridKeyExchanges : mlKemKeyExchanges)]
+          : sntrup761
+            ? undefined
+            : { remove: [...sntrupKeyExchanges] },
         serverHostKey: rejectRsa ? { remove: rsaAlgorithm } : undefined,
       },
     };

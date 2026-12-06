@@ -22,6 +22,9 @@ export const zhCn: typeof en = {
     hu: '匈牙利语',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: '要求后量子密钥交换',
+    requirePostQuantumKeyExchangeDescription:
+      '要求所有设备和跳板机使用受支持的混合后量子密钥交换。',
     rejectRsaAuthentication: '拒绝 RSA 身份验证',
     rejectRsaAuthenticationDescription: '拒绝所有设备和跳板机的 RSA 主机密钥和 RSA 用户密钥。',
     output: 'Embedded Logger SSH',

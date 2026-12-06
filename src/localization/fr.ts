@@ -23,6 +23,9 @@ export const fr: typeof en = {
     hu: 'Hongrois',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Exiger un échange de clés post-quantique',
+    requirePostQuantumKeyExchangeDescription:
+      'Exige un échange de clés hybride post-quantique pris en charge pour tous les appareils et bastions.',
     rejectRsaAuthentication: 'Refuser l’authentification RSA',
     rejectRsaAuthenticationDescription:
       'Refuse les clés RSA d’hôte et d’utilisateur pour tous les appareils et bastions.',

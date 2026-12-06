@@ -23,6 +23,9 @@ export const es: typeof en = {
     hu: 'Húngaro',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Exigir intercambio de claves poscuántico',
+    requirePostQuantumKeyExchangeDescription:
+      'Exige un intercambio de claves poscuántico híbrido compatible en todos los dispositivos y bastiones.',
     rejectRsaAuthentication: 'Rechazar autenticación RSA',
     rejectRsaAuthenticationDescription:
       'Rechaza las claves RSA de host y de usuario en todos los dispositivos y bastiones.',

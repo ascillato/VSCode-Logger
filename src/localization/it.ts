@@ -23,6 +23,9 @@ export const it: typeof en = {
     hu: 'Ungherese',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Richiedi lo scambio di chiavi post-quantistico',
+    requirePostQuantumKeyExchangeDescription:
+      'Richiede uno scambio di chiavi ibrido post-quantistico supportato per tutti i dispositivi e i bastion.',
     rejectRsaAuthentication: 'Rifiuta autenticazione RSA',
     rejectRsaAuthenticationDescription:
       'Rifiuta le chiavi RSA dell’host e dell’utente per tutti i dispositivi e i bastion.',

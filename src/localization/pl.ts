@@ -23,6 +23,9 @@ export const pl: typeof en = {
     hu: 'Węgierski',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Wymagaj postkwantowej wymiany kluczy',
+    requirePostQuantumKeyExchangeDescription:
+      'Wymaga obsługiwanej hybrydowej postkwantowej wymiany kluczy dla wszystkich urządzeń i hostów pośredniczących.',
     rejectRsaAuthentication: 'Odrzucaj uwierzytelnianie RSA',
     rejectRsaAuthenticationDescription:
       'Odrzuca klucze RSA hostów i użytkowników dla wszystkich urządzeń i hostów pośredniczących.',

@@ -22,6 +22,9 @@ export const ru: typeof en = {
     hu: 'Венгерский',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Требовать постквантовый обмен ключами',
+    requirePostQuantumKeyExchangeDescription:
+      'Требует поддерживаемый гибридный постквантовый обмен ключами для всех устройств и бастионов.',
     rejectRsaAuthentication: 'Отклонять аутентификацию RSA',
     rejectRsaAuthenticationDescription:
       'Отклоняет ключи RSA хостов и пользователей для всех устройств и бастионов.',

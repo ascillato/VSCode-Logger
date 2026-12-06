@@ -23,6 +23,9 @@ export const cs: typeof en = {
     hu: 'Maďarština',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Vyžadovat postkvantovou výměnu klíčů',
+    requirePostQuantumKeyExchangeDescription:
+      'Vyžaduje podporovanou hybridní postkvantovou výměnu klíčů pro všechna zařízení a bastiony.',
     rejectRsaAuthentication: 'Odmítat ověřování RSA',
     rejectRsaAuthenticationDescription:
       'Odmítat klíče hostitelů a uživatelů RSA pro všechna zařízení a bastiony.',

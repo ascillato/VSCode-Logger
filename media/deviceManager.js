@@ -11,7 +11,10 @@ function t(keyPath, values = {}) {
 
 const state = {
   showBastionOptions: false,
-  rejectRsaAuthentication: undefined,
+  sshSecurity: {
+    requirePostQuantumKeyExchange: undefined,
+    rejectRsaAuthentication: undefined,
+  },
   groups: [],
   devices: [],
   defaults: {
@@ -1288,16 +1291,19 @@ function collectDefaults() {
 
 function save() {
   setStatus(t('deviceManager.saving'), 'info');
-  const rsaPolicy = document.getElementById('rejectRsaAuthentication');
+  const sshSecurityChanges = {};
+  for (const [key, savedValue] of Object.entries(state.sshSecurity)) {
+    const checkbox = document.getElementById(key);
+    if (!checkbox.disabled && checkbox.checked !== savedValue) {
+      sshSecurityChanges[key] = checkbox.checked;
+    }
+  }
   vscode.postMessage({
     type: 'save',
     defaults: collectDefaults(),
     groups: state.groups,
     devices: prepareDevicesForTransfer(),
-    rejectRsaAuthentication:
-      !rsaPolicy.disabled && rsaPolicy.checked !== state.rejectRsaAuthentication
-        ? rsaPolicy.checked
-        : undefined,
+    ...sshSecurityChanges,
   });
 }
 
@@ -1537,12 +1543,14 @@ function handleMessage(event) {
       handleInit(rest);
       break;
     case 'sshSecurityState': {
-      const checkbox = document.getElementById('rejectRsaAuthentication');
-      if (checkbox.disabled || checkbox.checked === state.rejectRsaAuthentication) {
-        checkbox.checked = rest.rejectRsaAuthentication;
+      for (const [key, savedValue] of Object.entries(state.sshSecurity)) {
+        const checkbox = document.getElementById(key);
+        if (checkbox.disabled || checkbox.checked === savedValue) {
+          checkbox.checked = rest[key];
+        }
+        state.sshSecurity[key] = rest[key];
+        checkbox.disabled = false;
       }
-      state.rejectRsaAuthentication = rest.rejectRsaAuthentication;
-      checkbox.disabled = false;
       break;
     }
     case 'importResult':

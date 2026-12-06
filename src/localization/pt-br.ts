@@ -23,6 +23,9 @@ export const ptBr: typeof en = {
     hu: 'Húngaro',
   },
   sshSecurity: {
+    requirePostQuantumKeyExchange: 'Exigir troca de chaves pós-quântica',
+    requirePostQuantumKeyExchangeDescription:
+      'Exige uma troca de chaves híbrida pós-quântica compatível em todos os dispositivos e bastiões.',
     rejectRsaAuthentication: 'Rejeitar autenticação RSA',
     rejectRsaAuthenticationDescription:
       'Rejeita chaves RSA de host e de usuário em todos os dispositivos e bastiões.',

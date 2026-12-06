@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Add the **Reject RSA authentication** checkbox to the Device Manager.
+- Add the **Require Post-Quantum Key Exchange** checkbox to the Device Manager.
 - Show an SSH Output shortcut in the Devices toolbar when SSH diagnostics are available.
 
 ### Changed
@@ -31,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report negotiated SSH algorithms and RSA authentication in the Embedded Logger SSH Output channel.
 - Add user settings to require hybrid key exchange and reject RSA authentication.
 - Honor configured SSH host fingerprints in terminals and one-off commands.
+- Add the RFC 10042 NIST curve hybrids and both SSH names for the NTRU Prime hybrid to post-quantum key exchange.
+- Support OpenSSH 10.6 plain ML-DSA/Ed25519 host and user keys, including encrypted user keys.
 
 ----------------------------------------
 

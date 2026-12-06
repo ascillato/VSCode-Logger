@@ -154,6 +154,24 @@ const spellcheckSkipWords = [
   "kex",
   "mlkem",
   "mlkem768x25519",
+  "mlkem768nistp256",
+  "mlkem1024nistp384",
+  "mldsa44",
+  "secp384r1",
+  "sntrup761",
+  "sntrup761x25519",
+  "ntru",
+  "kem",
+  "oqs",
+  "liboqs",
+  "eddsa",
+  "pbkdf",
+  "pkcs8",
+  "dss",
+  "pos",
+  "decrypted",
+  "openssh",
+  "mts",
   "publickey",
   "rsa",
   "spki"
@@ -210,7 +228,7 @@ export default defineConfig([
   // TypeScript (type-aware)
   // -------------------------
   {
-    files: ["**/*.{ts,tsx}"],
+    files: ["**/*.{ts,tsx}", "src/**/*.mts"],
     extends: compat.extends(
       "eslint:recommended",
       "plugin:@typescript-eslint/recommended",
