@@ -1,5 +1,6 @@
 import * as os from 'os';
 import * as path from 'path';
+import { utils } from 'ssh2';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('vscode', () => import('../mocks/vscode'));
@@ -28,13 +29,17 @@ beforeEach(() => {
 });
 
 describe('AuthenticationProvider', () => {
-  it('loads a device private key from an expanded path and resolves the passphrase', async () => {
+  it('loads an encrypted device key from an expanded path and resolves the passphrase', async () => {
     const context = createExtensionContext();
+    const passphrase = 'key-passphrase';
+    const privateKey = Buffer.from(
+      utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase }).private
+    );
     const passwordManager = {
-      getPassphrase: vi.fn(async () => 'key-passphrase'),
+      getPassphrase: vi.fn(async () => passphrase),
       getPassword: vi.fn(),
     };
-    readFileMock.mockResolvedValue(Buffer.from('PRIVATE KEY DATA'));
+    readFileMock.mockResolvedValue(privateKey);
     const provider = new AuthenticationProvider(
       {
         ...baseDevice,
@@ -55,10 +60,8 @@ describe('AuthenticationProvider', () => {
       expect.objectContaining({ id: 'device-1' }),
       expect.objectContaining({ onPrompt: undefined })
     );
-    expect(auth).toEqual({
-      privateKey: Buffer.from('PRIVATE KEY DATA'),
-      passphrase: 'key-passphrase',
-    });
+    expect(passwordManager.getPassword).not.toHaveBeenCalled();
+    expect(auth).toEqual({ privateKey, passphrase });
   });
 
   it('requests a device password when no private key is configured', async () => {
@@ -98,11 +101,15 @@ describe('AuthenticationProvider', () => {
 
   it('normalizes bastion configuration and resolves bastion key authentication', async () => {
     const context = createExtensionContext();
+    const passphrase = 'bastion-passphrase';
+    const privateKey = Buffer.from(
+      utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase }).private
+    );
     const passwordManager = {
-      getPassphrase: vi.fn(async () => 'bastion-passphrase'),
+      getPassphrase: vi.fn(async () => passphrase),
       getPassword: vi.fn(),
     };
-    readFileMock.mockResolvedValue(Buffer.from('BASTION KEY DATA'));
+    readFileMock.mockResolvedValue(privateKey);
     const provider = new AuthenticationProvider(
       {
         ...baseDevice,
@@ -142,10 +149,7 @@ describe('AuthenticationProvider', () => {
       }),
       expect.objectContaining({ onPrompt: undefined })
     );
-    expect(auth).toEqual({
-      privateKey: Buffer.from('BASTION KEY DATA'),
-      passphrase: 'bastion-passphrase',
-    });
+    expect(auth).toEqual({ privateKey, passphrase });
   });
 
   it('returns undefined for incomplete bastion settings and throws on unreadable key files', async () => {
@@ -227,13 +231,14 @@ describe('AuthenticationProvider', () => {
     );
   });
 
-  it('returns undefined passphrases for blank key prompts and wraps empty key files', async () => {
+  it('skips credential prompts on repeated connections with a plain key and wraps empty files', async () => {
     const context = createExtensionContext();
     const passwordManager = {
-      getPassphrase: vi.fn(async () => ''),
+      getPassphrase: vi.fn(),
       getPassword: vi.fn(),
     };
-    readFileMock.mockResolvedValueOnce(Buffer.from('KEY DATA'));
+    const privateKey = Buffer.from(utils.generateKeyPairSync('ed25519').private);
+    readFileMock.mockResolvedValue(privateKey);
     const provider = new AuthenticationProvider(
       {
         ...baseDevice,
@@ -245,10 +250,11 @@ describe('AuthenticationProvider', () => {
       }
     );
 
-    await expect(provider.getDeviceAuthentication()).resolves.toEqual({
-      privateKey: Buffer.from('KEY DATA'),
-      passphrase: undefined,
-    });
+    const auth = { privateKey, passphrase: undefined };
+    await expect(provider.getDeviceAuthentication()).resolves.toEqual(auth);
+    await expect(provider.getDeviceAuthentication()).resolves.toEqual(auth);
+    expect(passwordManager.getPassword).not.toHaveBeenCalled();
+    expect(passwordManager.getPassphrase).not.toHaveBeenCalled();
     expect(readFileMock).toHaveBeenCalledWith(path.resolve('/id_device'));
 
     readFileMock.mockResolvedValueOnce(Buffer.alloc(0));

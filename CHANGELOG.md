@@ -7,13 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ----------------------------------------
 
-## [1.10.3] - UNRELEASED [DOCS-FIX-AND-MORE-COVERAGE]
+## [1.10.3] - UNRELEASED [SMALL-BUGFIXES]
 
 ### Added
 - Increased code test coverage.
 
 ### Changed
-- None.
+- Updated dependencies to the latest compatible releases.
 
 ### Deprecated
 - None.
@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - None.
 
 ### Fixed
+- Skip SSH credential prompts for private keys on devices and bastion hosts.
 - Restore API documentation generation with a scoped TypeDoc compatibility fix while retaining the minimatch security override.
 - Fail documentation builds when TypeDoc fails or produces no API index, including when stale output exists after a failed run.
 

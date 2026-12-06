@@ -20,6 +20,7 @@ import {
   sanitizeRunnableCommand,
   uploadScriptToRemote,
 } from './sshCommandExecution';
+import { getPrivateKeyAuthentication } from './sshPrivateKey';
 
 type ForwardingClient = Client & {
   forwardOut(
@@ -264,8 +265,9 @@ export class SshTerminalSession implements vscode.Pseudoterminal {
     const privateKeyPath = this.device.privateKeyPath?.trim();
     if (privateKeyPath) {
       const privateKey = await this.loadPrivateKey(privateKeyPath);
-      const passphrase = await this.passwordManager.getPassphrase(this.device);
-      return { privateKey, passphrase: passphrase || undefined };
+      return getPrivateKeyAuthentication(privateKey, () =>
+        this.passwordManager.getPassphrase(this.device)
+      );
     }
 
     const password = await this.passwordManager.getPassword(this.device);
@@ -298,8 +300,9 @@ export class SshTerminalSession implements vscode.Pseudoterminal {
     if (bastion.privateKeyPath) {
       const privateKey = await this.loadPrivateKey(bastion.privateKeyPath);
       const bastionDevice = this.getBastionDevice(bastion);
-      const passphrase = await this.passwordManager.getPassphrase(bastionDevice);
-      return { privateKey, passphrase: passphrase || undefined };
+      return getPrivateKeyAuthentication(privateKey, () =>
+        this.passwordManager.getPassphrase(bastionDevice)
+      );
     }
 
     const bastionDevice = this.getBastionDevice(bastion);

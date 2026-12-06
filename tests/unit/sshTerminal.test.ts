@@ -1,3 +1,4 @@
+import type * as ssh2 from 'ssh2';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('vscode', () => import('../mocks/vscode'));
@@ -71,7 +72,7 @@ vi.mock('fs/promises', () => ({
   rm: fsMockState.rm,
 }));
 
-vi.mock('ssh2', () => {
+vi.mock('ssh2', async (importOriginal) => {
   class MockEmitter {
     private readonly listeners = new Map<string, EventListener[]>();
 
@@ -177,7 +178,8 @@ vi.mock('ssh2', () => {
     }
   }
 
-  return { Client: MockClient };
+  const { default: actual } = await importOriginal<{ default: typeof ssh2 }>();
+  return { Client: MockClient, utils: actual.utils };
 });
 
 import type { EmbeddedDevice } from '../../src/deviceTree';

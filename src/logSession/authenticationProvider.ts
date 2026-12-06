@@ -12,6 +12,7 @@ import * as path from 'path';
 import type { ConnectConfig } from 'ssh2';
 import type { BastionConfig, EmbeddedDevice } from '../deviceTree';
 import { PasswordManager } from '../passwordManager';
+import { getPrivateKeyAuthentication } from '../sshPrivateKey';
 
 export type AuthenticationResult = Pick<ConnectConfig, 'password' | 'privateKey' | 'passphrase'>;
 
@@ -41,10 +42,9 @@ export class AuthenticationProvider {
     const privateKeyPath = this.device.privateKeyPath?.trim();
     if (privateKeyPath) {
       const privateKey = await this.loadPrivateKey(privateKeyPath);
-      const passphrase = await this.passwordManager.getPassphrase(this.device, {
-        onPrompt: this.options.onPrompt,
-      });
-      return { privateKey, passphrase: passphrase || undefined };
+      return getPrivateKeyAuthentication(privateKey, () =>
+        this.passwordManager.getPassphrase(this.device, { onPrompt: this.options.onPrompt })
+      );
     }
 
     const password = await this.passwordManager.getPassword(this.device, {
@@ -80,10 +80,9 @@ export class AuthenticationProvider {
     if (bastion.privateKeyPath) {
       const privateKey = await this.loadPrivateKey(bastion.privateKeyPath);
       const bastionDevice = this.getBastionDevice(bastion);
-      const passphrase = await this.passwordManager.getPassphrase(bastionDevice, {
-        onPrompt: this.options.onPrompt,
-      });
-      return { privateKey, passphrase: passphrase || undefined };
+      return getPrivateKeyAuthentication(privateKey, () =>
+        this.passwordManager.getPassphrase(bastionDevice, { onPrompt: this.options.onPrompt })
+      );
     }
 
     const bastionDevice = this.getBastionDevice(bastion);

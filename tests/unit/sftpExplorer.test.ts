@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 import * as os from 'os';
 import * as path from 'path';
 import pathPosix from 'path/posix';
+import { utils } from 'ssh2';
 import { Readable, Writable } from 'stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -1563,7 +1564,20 @@ describe('SftpExplorerPanel', () => {
 
     try {
       const keyPath = path.join(tempDir, 'id_test');
-      await fs.writeFile(keyPath, 'PRIVATE KEY DATA');
+      const bastionKeyPath = path.join(tempDir, 'id_jump');
+      const passphrase = 'device-passphrase';
+      const bastionPassphrase = 'bastion-passphrase';
+      const privateKey = Buffer.from(
+        utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase }).private
+      );
+      const bastionKey = Buffer.from(
+        utils.generateKeyPairSync('ed25519', {
+          cipher: 'aes256-ctr',
+          passphrase: bastionPassphrase,
+        }).private
+      );
+      await fs.writeFile(keyPath, privateKey);
+      await fs.writeFile(bastionKeyPath, bastionKey);
 
       await expect(
         (
@@ -1580,7 +1594,7 @@ describe('SftpExplorerPanel', () => {
         bastion: {
           host: 'jump.local',
           username: 'jump',
-          privateKeyPath: keyPath,
+          privateKeyPath: bastionKeyPath,
         },
       };
       const keyPanel = new SftpExplorerPanel(context, keyDevice);
@@ -1590,8 +1604,8 @@ describe('SftpExplorerPanel', () => {
         host: 'jump.local',
         username: 'jump',
       };
-      await passwordManager.storePassphrase(keyDevice, 'device-passphrase');
-      await passwordManager.storePassphrase(bastionDevice, 'bastion-passphrase');
+      await passwordManager.storePassphrase(keyDevice, passphrase);
+      await passwordManager.storePassphrase(bastionDevice, bastionPassphrase);
 
       const keyExplorer = keyPanel as unknown as {
         getAuthentication: () => Promise<{ privateKey?: Buffer; passphrase?: string }>;
@@ -1608,14 +1622,14 @@ describe('SftpExplorerPanel', () => {
       };
 
       await expect(keyExplorer.getAuthentication()).resolves.toEqual({
-        privateKey: Buffer.from('PRIVATE KEY DATA'),
-        passphrase: 'device-passphrase',
+        privateKey,
+        passphrase,
       });
       await expect(
         keyExplorer.getBastionAuthentication(keyExplorer.getBastionConfig())
       ).resolves.toEqual({
-        privateKey: Buffer.from('PRIVATE KEY DATA'),
-        passphrase: 'bastion-passphrase',
+        privateKey: bastionKey,
+        passphrase: bastionPassphrase,
       });
       expect(window.showInputBox).not.toHaveBeenCalled();
 
@@ -3165,7 +3179,8 @@ describe('SftpExplorerPanel', () => {
   it('covers authentication, private-key, and connection validation helper branches', async () => {
     const keyFile = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'sftp-key-')), 'id.key');
     const emptyKeyFile = `${keyFile}.empty`;
-    await fs.writeFile(keyFile, 'PRIVATE KEY', 'utf8');
+    const privateKey = Buffer.from(utils.generateKeyPairSync('ed25519').private);
+    await fs.writeFile(keyFile, privateKey);
     await fs.writeFile(emptyKeyFile, '', 'utf8');
     process.env.VSCODE_LOGGER_TEST_KEY = keyFile;
 
@@ -3197,10 +3212,10 @@ describe('SftpExplorerPanel', () => {
 
     explorer.passwordManager = {
       getPassword: vi.fn(async () => ''),
-      getPassphrase: vi.fn(async () => ''),
+      getPassphrase: vi.fn(),
     };
     await expect(explorer.getAuthentication()).resolves.toEqual({
-      privateKey: Buffer.from('PRIVATE KEY'),
+      privateKey,
       passphrase: undefined,
     });
     await expect(
@@ -3209,7 +3224,9 @@ describe('SftpExplorerPanel', () => {
         username: 'jump',
         privateKeyPath: keyFile,
       })
-    ).resolves.toEqual({ privateKey: Buffer.from('PRIVATE KEY'), passphrase: undefined });
+    ).resolves.toEqual({ privateKey, passphrase: undefined });
+    expect(explorer.passwordManager.getPassphrase).not.toHaveBeenCalled();
+    expect(explorer.passwordManager.getPassword).not.toHaveBeenCalled();
     await expect(explorer.loadPrivateKey(emptyKeyFile)).rejects.toThrow(
       'The private key file is empty.'
     );

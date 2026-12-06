@@ -8,6 +8,14 @@
 declare module 'ssh2' {
   import { EventEmitter } from 'events';
 
+  export const utils: {
+    parseKey(data: string | Buffer, passphrase?: string | Buffer): unknown;
+    generateKeyPairSync(
+      keyType: string,
+      options?: { passphrase?: string; cipher?: string }
+    ): { private: string; public: string };
+  };
+
   export interface ConnectConfig {
     host: string;
     port?: number;

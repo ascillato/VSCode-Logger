@@ -15,6 +15,7 @@ import type { HostEndpoint } from './hostEndpoints';
 import { getHostEndpoints } from './hostEndpoints';
 import { PasswordManager } from './passwordManager';
 import { buildRemoteExecution, uploadScriptToRemote } from './sshCommandExecution';
+import { getPrivateKeyAuthentication } from './sshPrivateKey';
 
 interface SshCommandRunnerDependencies {
   createClient?: () => Client;
@@ -174,8 +175,9 @@ export class SshCommandRunner {
     const privateKeyPath = this.device.privateKeyPath?.trim();
     if (privateKeyPath) {
       const privateKey = await this.loadPrivateKey(privateKeyPath);
-      const passphrase = await this.passwordManager.getPassphrase(this.device);
-      return { privateKey, passphrase: passphrase || undefined };
+      return getPrivateKeyAuthentication(privateKey, () =>
+        this.passwordManager.getPassphrase(this.device)
+      );
     }
 
     const password = await this.passwordManager.getPassword(this.device);
@@ -208,8 +210,9 @@ export class SshCommandRunner {
     if (bastion.privateKeyPath) {
       const privateKey = await this.loadPrivateKey(bastion.privateKeyPath);
       const bastionDevice = this.getBastionDevice(bastion);
-      const passphrase = await this.passwordManager.getPassphrase(bastionDevice);
-      return { privateKey, passphrase: passphrase || undefined };
+      return getPrivateKeyAuthentication(privateKey, () =>
+        this.passwordManager.getPassphrase(bastionDevice)
+      );
     }
 
     const bastionDevice = this.getBastionDevice(bastion);

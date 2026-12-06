@@ -20,6 +20,7 @@ import { getHostEndpoints } from './hostEndpoints';
 import { PasswordManager } from './passwordManager';
 import { SshCommandRunner } from './sshCommandRunner';
 import { SshTerminalSession } from './sshTerminal';
+import { getPrivateKeyAuthentication } from './sshPrivateKey';
 import { getDeviceColorIcon } from './deviceColor';
 import { sanitizeSftpPresets, updateEmbeddedLoggerDeviceConfiguration } from './configuration';
 import {
@@ -2789,15 +2790,16 @@ export class SftpExplorerPanel {
     const privateKeyPath = this.device.privateKeyPath?.trim();
     if (privateKeyPath) {
       const privateKey = await this.loadPrivateKey(privateKeyPath);
-      const passphrase = await this.passwordManager.getPassphrase(this.device, {
-        onPrompt: () =>
-          this.updateConnectionStatus(
-            'reconnecting',
-            undefined,
-            'Waiting for the user to enter the password…'
-          ),
-      });
-      return { privateKey, passphrase: passphrase || undefined };
+      return getPrivateKeyAuthentication(privateKey, () =>
+        this.passwordManager.getPassphrase(this.device, {
+          onPrompt: () =>
+            this.updateConnectionStatus(
+              'reconnecting',
+              undefined,
+              'Waiting for the user to enter the password…'
+            ),
+        })
+      );
     }
 
     const password = await this.passwordManager.getPassword(this.device, {
@@ -2837,15 +2839,16 @@ export class SftpExplorerPanel {
     if (bastion.privateKeyPath) {
       const privateKey = await this.loadPrivateKey(bastion.privateKeyPath);
       const bastionDevice = this.getBastionDevice(bastion);
-      const passphrase = await this.passwordManager.getPassphrase(bastionDevice, {
-        onPrompt: () =>
-          this.updateConnectionStatus(
-            'reconnecting',
-            undefined,
-            'Waiting for the user to enter the password…'
-          ),
-      });
-      return { privateKey, passphrase: passphrase || undefined };
+      return getPrivateKeyAuthentication(privateKey, () =>
+        this.passwordManager.getPassphrase(bastionDevice, {
+          onPrompt: () =>
+            this.updateConnectionStatus(
+              'reconnecting',
+              undefined,
+              'Waiting for the user to enter the password…'
+            ),
+        })
+      );
     }
 
     const bastionDevice = this.getBastionDevice(bastion);
