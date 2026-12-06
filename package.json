@@ -752,6 +752,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "minimatch": ">=11.0.8",
     "ssh2": "^1.17.0",
     "zod": "^4.6.7"
   },
@@ -759,7 +760,7 @@
     "diff": "^8.0.3",
     "glob": "^14.0.7",
     "markdown-it": ">=14.3.1",
-    "minimatch": ">=11.0.1",
+    "minimatch": "$minimatch",
     "serialize-javascript": "^7.1.4"
   }
 }

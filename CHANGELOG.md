@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fail documentation builds when TypeDoc fails or produces no API index, including when stale output exists after a failed run.
 
 ### Security
-- None.
+- Require minimatch 11.0.8 or later throughout the dependency tree to address CVE-2026-140007.
 
 ----------------------------------------
 
