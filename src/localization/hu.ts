@@ -22,6 +22,17 @@ export const hu: typeof en = {
     cs: 'Cseh',
     hu: 'Magyar',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'eszköz',
+    bastion: 'bástyagép',
+    negotiated: '{endpoint} a(z) {kex} kulcscserét egyeztette a(z) {serverHostKey} gépkulccsal.',
+    classicalKeyExchange: '{endpoint} klasszikus SSH-kulcscserét használ ({kex}).',
+    rsaHost: '{endpoint} RSA-val hitelesítette a gépet ({serverHostKey}).',
+    rsaUser: '{endpoint} elfogadta az RSA-felhasználóhitelesítést ({algorithm}).',
+    rsaKeyRejected:
+      'Az SSH-házirend elutasítja a(z) {endpoint} számára beállított RSA-felhasználói kulcsot.',
+  },
   common: {
     add: 'Hozzáadás',
     cancel: 'Mégse',

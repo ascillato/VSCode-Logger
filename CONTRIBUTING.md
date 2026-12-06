@@ -88,6 +88,8 @@ The log session and log panel are intentionally modular: keep SSH orchestration 
 
 ### Working with SSH connections
 
+Apply the shared SSH policies and diagnostics in `src/sshSecurity.ts` to each device and bastion connection. The bundle adds the RFC 10042 hybrid key exchange to the pinned SSH dependency through `scripts/ssh2-bundle.mjs` and uses the Noble ML-KEM primitive. When updating the dependency or bundle, verify interoperability with an SSH server that advertises `mlkem768x25519-sha256`, along with classical fallback, the required-mode rejection path, and RSA rejection. Keep key-exchange status separate from host and user signature algorithms.
+
 * The `ssh2` client is instantiated per session in `LogSession` or `SshTerminalSession`. When adding features such as key‑based authentication, port forwarding or custom terminal settings, configure the `Client` accordingly without blocking the UI thread. Always call `client.end()` and close streams in `dispose()` to release resources.
 * Do not hard‑code commands or credentials. Respect the `logCommand`, `showDefaultSshCommands`, and `sshCommands` specified by the user. Shared commands from `embeddedLogger.defaultSshCommands` should appear before device-specific commands only when that per-device flag is enabled. Validate user‑provided commands to avoid injection and verify host keys on connection.
 * Provide informative status messages by calling `callbacks.onStatus` at significant points (connecting, streaming, reconnecting, disconnecting). Display errors via `onError` to the Webview and `window.showErrorMessage` so users understand what failed.

@@ -21,6 +21,16 @@ export const zhTw: typeof en = {
     cs: '捷克文',
     hu: '匈牙利文',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: '裝置',
+    bastion: '跳板主機',
+    negotiated: '{endpoint} 使用主機金鑰 {serverHostKey} 協商了金鑰交換演算法 {kex}。',
+    classicalKeyExchange: '{endpoint} 正在使用傳統 SSH 金鑰交換演算法（{kex}）。',
+    rsaHost: '{endpoint} 使用 RSA（{serverHostKey}）驗證了主機身分。',
+    rsaUser: '{endpoint} 已接受 RSA 使用者驗證（{algorithm}）。',
+    rsaKeyRejected: 'SSH 原則拒絕為 {endpoint} 設定的 RSA 使用者金鑰。',
+  },
   common: {
     add: '新增',
     cancel: '取消',

@@ -43,6 +43,7 @@
     "linkify",
     "logger",
     "maxlines",
+    "mlkem",
     "pseudoterminal",
     "pseudoterminals",
     "sanitised",

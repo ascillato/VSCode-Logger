@@ -12,6 +12,7 @@ import { SidebarViewProvider } from './sidebarView';
 import { LogPanel } from './logPanel';
 import { SshCommandRunner } from './sshCommandRunner';
 import { SshTerminalSession } from './sshTerminal';
+import { registerSshSecurityDiagnostics } from './sshSecurity';
 import { SftpExplorerPanel } from './sftpExplorer';
 import {
   getEmbeddedLoggerConfiguration,
@@ -374,6 +375,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Extens
     getDevices().find((item) => item.id === deviceId);
   const mcpOutput = vscode.window.createOutputChannel('Embedded Logger MCP', { log: true });
   context.subscriptions.push(mcpOutput);
+  registerSshSecurityDiagnostics(context);
   const mcpLog = (message: string): void => mcpOutput.info(message);
   const runBoundedCommand = async (
     device: EmbeddedDevice,

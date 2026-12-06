@@ -146,7 +146,17 @@ const spellcheckSkipWords = [
   "meminfo",
   "lntu",
   "idempotently",
-  "loopback"
+  "loopback",
+  "algos",
+  "cpu",
+  "der",
+  "ecdh",
+  "kex",
+  "mlkem",
+  "mlkem768x25519",
+  "publickey",
+  "rsa",
+  "spki"
 ];
 
 export default defineConfig([

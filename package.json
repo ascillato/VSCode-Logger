@@ -3,7 +3,7 @@
   "displayName": "Embedded Device Logger",
   "description": "Stream and filter embedded Linux device logs over SSH inside VS Code.",
   "icon": "media/icon.png",
-  "version": "1.10.3",
+  "version": "1.11.0",
   "publisher": "Scallant",
   "author": "A. Scillato",
   "engines": {
@@ -92,6 +92,18 @@
           "default": 22,
           "description": "Default SSH port applied to devices that do not specify one.",
           "minimum": 1
+        },
+        "embeddedLogger.ssh.requirePostQuantumKeyExchange": {
+          "type": "boolean",
+          "scope": "application",
+          "default": false,
+          "description": "Require hybrid post-quantum SSH key exchange on both device and bastion connections. Reject connections that cannot negotiate it."
+        },
+        "embeddedLogger.ssh.rejectRsaAuthentication": {
+          "type": "boolean",
+          "scope": "application",
+          "default": false,
+          "description": "Reject RSA host keys and RSA user keys for SSH connections to devices and bastions."
         },
         "embeddedLogger.defaultLogCommand": {
           "type": "string",
@@ -752,8 +764,9 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@noble/post-quantum": "0.6.1",
     "minimatch": ">=11.0.8",
-    "ssh2": "^1.17.0",
+    "ssh2": "1.17.0",
     "zod": "^4.6.7"
   },
   "overrides": {

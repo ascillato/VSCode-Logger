@@ -5,7 +5,8 @@
  * @packageDocumentation
  */
 
-import type { Client, ClientChannel, ConnectConfig } from 'ssh2';
+import type { Client, ClientChannel } from 'ssh2';
+import { withSshSecurity } from '../sshSecurity';
 import type { BastionConfig, EmbeddedDevice } from '../deviceTree';
 import type { HostEndpoint } from '../hostEndpoints';
 import { HostKeyMismatchError } from './errors';
@@ -150,19 +151,21 @@ export class ConnectionManager {
         .on('close', () => {
           this.callbacks.onStatus('Bastion connection closed.');
         })
-        .connect({
-          host: bastion.host,
-          port: bastionPort,
-          username: bastion.username,
-          keepaliveInterval: SSH_KEEPALIVE_INTERVAL_MS,
-          keepaliveCountMax: SSH_KEEPALIVE_COUNT_MAX,
-          ...request.bastionAuthentication,
-          hostHash: 'sha256',
-          hostVerifier: (key) =>
-            this.bastionVerifier
-              ? this.bastionVerifier.verify(key, expectedBastionFingerprint)
-              : true,
-        });
+        .connect(
+          withSshSecurity(bastionClient, 'bastion', {
+            host: bastion.host,
+            port: bastionPort,
+            username: bastion.username,
+            keepaliveInterval: SSH_KEEPALIVE_INTERVAL_MS,
+            keepaliveCountMax: SSH_KEEPALIVE_COUNT_MAX,
+            ...request.bastionAuthentication,
+            hostHash: 'sha256',
+            hostVerifier: (key) =>
+              this.bastionVerifier
+                ? this.bastionVerifier.verify(key, expectedBastionFingerprint)
+                : true,
+          })
+        );
     });
   }
 
@@ -217,17 +220,19 @@ export class ConnectionManager {
           this.callbacks.onStatus('Connection closed.');
           this.callbacks.onClose();
         })
-        .connect({
-          host,
-          port,
-          username,
-          sock,
-          keepaliveInterval: SSH_KEEPALIVE_INTERVAL_MS,
-          keepaliveCountMax: SSH_KEEPALIVE_COUNT_MAX,
-          ...request.authentication,
-          hostHash: 'sha256',
-          hostVerifier: (key) => this.hostVerifier.verify(key, expectedFingerprint),
-        } as ConnectConfig & { sock?: ClientChannel });
+        .connect(
+          withSshSecurity(client, 'device', {
+            host,
+            port,
+            username,
+            sock,
+            keepaliveInterval: SSH_KEEPALIVE_INTERVAL_MS,
+            keepaliveCountMax: SSH_KEEPALIVE_COUNT_MAX,
+            ...request.authentication,
+            hostHash: 'sha256',
+            hostVerifier: (key) => this.hostVerifier.verify(key, expectedFingerprint),
+          })
+        );
     });
   }
 

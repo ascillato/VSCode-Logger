@@ -22,6 +22,16 @@ export const ptBr: typeof en = {
     cs: 'Tcheco',
     hu: 'Húngaro',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'dispositivo',
+    bastion: 'bastião',
+    negotiated: '{endpoint} negociou a troca de chaves {kex} com a chave de host {serverHostKey}.',
+    classicalKeyExchange: '{endpoint} usa uma troca de chaves SSH clássica ({kex}).',
+    rsaHost: '{endpoint} autenticou o host com RSA ({serverHostKey}).',
+    rsaUser: '{endpoint} aceitou a autenticação de usuário RSA ({algorithm}).',
+    rsaKeyRejected: 'A política de SSH rejeita a chave de usuário RSA configurada para {endpoint}.',
+  },
   common: {
     add: 'Adicionar',
     cancel: 'Cancelar',

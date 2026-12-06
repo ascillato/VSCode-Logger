@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ----------------------------------------
 
+## [1.11.0] - UNRELEASED [POST-QUANTUM-SUPPORT]
+
+### Added
+- None.
+
+### Changed
+- Updated dependencies to the latest compatible releases.
+
+### Deprecated
+- None.
+
+### Removed
+- None.
+
+### Fixed
+- None.
+
+### Security
+
+- Prefer hybrid post-quantum SSH key exchange on device and bastion connections and warn when an endpoint uses classical key exchange.
+- Report negotiated SSH algorithms and RSA authentication in the Embedded Logger SSH Output channel.
+- Add user settings to require hybrid key exchange and reject RSA authentication.
+- Honor configured SSH host fingerprints in terminals and one-off commands.
+
+----------------------------------------
+
 ## [1.10.3] - 2026-12-05 [SMALL-BUGFIXES]
 
 ### Added

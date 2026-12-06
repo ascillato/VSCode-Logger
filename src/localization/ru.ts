@@ -21,6 +21,16 @@ export const ru: typeof en = {
     cs: 'Чешский',
     hu: 'Венгерский',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'устройство',
+    bastion: 'бастион',
+    negotiated: '{endpoint} согласовал обмен ключами {kex} с ключом хоста {serverHostKey}.',
+    classicalKeyExchange: '{endpoint} использует классический обмен ключами SSH ({kex}).',
+    rsaHost: '{endpoint} подтвердил подлинность хоста с помощью RSA ({serverHostKey}).',
+    rsaUser: '{endpoint} принял аутентификацию пользователя RSA ({algorithm}).',
+    rsaKeyRejected: 'Политика SSH отклоняет ключ пользователя RSA, настроенный для {endpoint}.',
+  },
   common: {
     add: 'Добавить',
     cancel: 'Отмена',

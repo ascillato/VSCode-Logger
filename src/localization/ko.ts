@@ -21,6 +21,16 @@ export const ko: typeof en = {
     cs: '체코어',
     hu: '헝가리어',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: '장치',
+    bastion: '배스천',
+    negotiated: '{endpoint}에서 호스트 키 {serverHostKey}로 키 교환 {kex}을(를) 협상했습니다.',
+    classicalKeyExchange: '{endpoint}에서 기존 방식의 SSH 키 교환({kex})을 사용합니다.',
+    rsaHost: '{endpoint}에서 RSA({serverHostKey})로 호스트를 인증했습니다.',
+    rsaUser: '{endpoint}에서 RSA 사용자 인증({algorithm})을 허용했습니다.',
+    rsaKeyRejected: 'SSH 정책으로 인해 {endpoint}에 구성된 RSA 사용자 키를 사용할 수 없습니다.',
+  },
   common: {
     add: '추가',
     cancel: '취소',

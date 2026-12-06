@@ -82,6 +82,17 @@ More about this story at [Medium Article](https://medium.com/@ascillato/debuggin
 
 Want to build from source or contribute? `npm run compile` type-checks the extension and creates a readable bundle at `out/extension.js`, while `npm run watch` keeps that output up to date during development. Packaging automatically runs `npm run compile:production` to minify the bundle; source maps and documentation screenshots are excluded from the VSIX to reduce download size. See the [Developer Setup and Workflow](https://ascillato.github.io/VSCode-Logger/developer-guide.html) for packaging, local installs, and contribution guidelines. The project is open to pull requests. Please, check the [CONTRIBUTING guide](https://ascillato.github.io/VSCode-Logger/code-development.html) and the [Code Architecture Overview](https://ascillato.github.io/VSCode-Logger/extension-overview.html) before submitting.
 
+## SSH post-quantum migration
+
+SSH connections prefer the hybrid `mlkem768x25519-sha256` key exchange. The device and any bastion negotiate independently. If a server lacks this algorithm, the extension can use a classical key exchange and shows a warning the first time it does so for that endpoint in a VS Code session. The **Embedded Logger SSH** Output channel records the negotiated key exchange, host key algorithm, and any successful RSA user authentication.
+
+| VS Code user setting | Default | Effect |
+| --- | --- | --- |
+| `embeddedLogger.ssh.requirePostQuantumKeyExchange` | `false` | Require `mlkem768x25519-sha256` on both the device and bastion connections. |
+| `embeddedLogger.ssh.rejectRsaAuthentication` | `false` | Reject RSA host keys and configured RSA user keys on both connections. |
+
+Hybrid key exchange protects the session keys. Host and user authentication still use classical signatures. Enable the required key exchange setting once all SSH servers on the connection path support it, for example OpenSSH 9.9 or later. To phase out RSA, rotate host and user keys first. Verify replacement host fingerprints through a trusted channel and update the corresponding device or bastion fingerprints before enabling the RSA policy. Ed25519 is an alternative to RSA for classical authentication.
+
 ## AI / MCP integration
 
 Embedded Device Logger includes a disabled-by-default local MCP server for coding and debugging agents. It uses MCP Streamable HTTP at `http://127.0.0.1:39070/mcp` because an external client can attach to the running extension, which owns device authentication. The port is configurable, but the server always binds to `127.0.0.1`; there is no LAN bind setting.

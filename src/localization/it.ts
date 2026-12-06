@@ -22,6 +22,17 @@ export const it: typeof en = {
     cs: 'Ceco',
     hu: 'Ungherese',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'dispositivo',
+    bastion: 'bastion',
+    negotiated:
+      '{endpoint} ha negoziato lo scambio di chiavi {kex} con la chiave host {serverHostKey}.',
+    classicalKeyExchange: '{endpoint} usa uno scambio di chiavi SSH classico ({kex}).',
+    rsaHost: '{endpoint} ha autenticato l’host tramite RSA ({serverHostKey}).',
+    rsaUser: '{endpoint} ha accettato l’autenticazione utente RSA ({algorithm}).',
+    rsaKeyRejected: 'La politica SSH rifiuta la chiave utente RSA configurata per {endpoint}.',
+  },
   common: {
     add: 'Aggiungi',
     cancel: 'Annulla',

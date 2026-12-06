@@ -21,6 +21,16 @@ export const zhCn: typeof en = {
     cs: '捷克语',
     hu: '匈牙利语',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: '设备',
+    bastion: '跳板机',
+    negotiated: '{endpoint} 使用主机密钥 {serverHostKey} 协商了密钥交换算法 {kex}。',
+    classicalKeyExchange: '{endpoint} 正在使用传统 SSH 密钥交换算法（{kex}）。',
+    rsaHost: '{endpoint} 使用 RSA（{serverHostKey}）验证了主机身份。',
+    rsaUser: '{endpoint} 接受了 RSA 用户身份验证（{algorithm}）。',
+    rsaKeyRejected: 'SSH 策略拒绝为 {endpoint} 配置的 RSA 用户密钥。',
+  },
   common: {
     add: '添加',
     cancel: '取消',

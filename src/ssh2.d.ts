@@ -12,7 +12,7 @@ declare module 'ssh2' {
     parseKey(data: string | Buffer, passphrase?: string | Buffer): unknown;
     generateKeyPairSync(
       keyType: string,
-      options?: { passphrase?: string; cipher?: string }
+      options?: { bits?: number; passphrase?: string; cipher?: string }
     ): { private: string; public: string };
   };
 
@@ -27,6 +27,7 @@ declare module 'ssh2' {
     keepaliveCountMax?: number;
     hostHash?: string;
     hostVerifier?: (key: string | Buffer) => boolean;
+    algorithms?: { kex?: string[]; serverHostKey?: { remove: RegExp } };
   }
 
   export interface ClientChannel extends EventEmitter {
@@ -46,6 +47,11 @@ declare module 'ssh2' {
   }
 
   export class Client extends EventEmitter {
+    on(
+      event: 'handshake',
+      listener: (result: { kex: string; serverHostKey: string }) => void
+    ): this;
+    on(event: 'publicKeyAuthentication', listener: (algorithm: string) => void): this;
     on(event: 'ready', listener: () => void): this;
     on(event: 'error', listener: (err: Error) => void): this;
     on(event: 'close', listener: () => void): this;

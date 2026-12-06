@@ -1,7 +1,8 @@
 import * as esbuild from 'esbuild';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ssh2Bundle } from './ssh2-bundle.mjs';
 
 const isWatch = process.argv.includes('--watch');
 const isProduction = process.argv.includes('--production');
@@ -14,7 +15,6 @@ const buildOptions = {
   outfile,
   bundle: true,
   charset: 'utf8',
-  // eslint-disable-next-line spellcheck/spell-checker
   external: ['vscode', 'cpu-features', '*.node'],
   format: 'cjs',
   // Preserve names used by dependency runtime checks and error reporting.
@@ -23,6 +23,7 @@ const buildOptions = {
   logLevel: 'info',
   minify: isProduction,
   platform: 'node',
+  plugins: [ssh2Bundle],
   sourcemap: true,
   sourcesContent: false,
   target: 'node20',
@@ -31,6 +32,12 @@ const buildOptions = {
 async function prepareOutputDirectory() {
   await rm(outDir, { force: true, recursive: true });
   await mkdir(outDir, { recursive: true });
+  const packages = ['@noble/post-quantum', '@noble/curves', '@noble/hashes'];
+  const notices = await Promise.all(packages.map(async (name) => {
+    const license = await readFile(path.join(rootDir, 'node_modules', name, 'LICENSE'), 'utf8');
+    return `${name}\n\n${license.trim()}\n`;
+  }));
+  await writeFile(path.join(outDir, 'ssh-crypto-licenses.txt'), notices.join('\n'));
 }
 
 async function main() {

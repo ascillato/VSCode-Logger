@@ -7,6 +7,8 @@ import type { EmbeddedDevice } from '../../src/deviceTree';
 import type { HostEndpoint } from '../../src/hostEndpoints';
 import { createMockClient, MockSshChannel } from '../mocks/ssh';
 
+vi.mock('vscode', () => import('../mocks/vscode'));
+
 const baseDevice: EmbeddedDevice = {
   id: 'device-1',
   name: 'Log Device',

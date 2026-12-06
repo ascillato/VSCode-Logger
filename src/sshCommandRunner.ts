@@ -9,6 +9,7 @@ import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
 import type { ClientChannel, ConnectConfig } from 'ssh2';
+import { withSshSecurity } from './sshSecurity';
 import { Client } from 'ssh2';
 import type { BastionConfig, EmbeddedDevice, SshCommandDefinition } from './deviceTree';
 import type { HostEndpoint } from './hostEndpoints';
@@ -31,8 +32,6 @@ type ForwardingClient = Client & {
     callback: (err: Error | undefined, stream: ClientChannel) => void
   ): void;
 };
-
-type SocketConnectConfig = ConnectConfig & { sock?: ClientChannel };
 
 export type DeviceCommand = SshCommandDefinition;
 
@@ -296,12 +295,19 @@ export class SshCommandRunner {
         .on('close', () => {
           // Tunnel closure handled after the command completes.
         })
-        .connect({
-          host: bastion.host,
-          port: bastionPort,
-          username: bastion.username,
-          ...bastionAuthentication,
-        });
+        .connect(
+          withSshSecurity(
+            bastionClient,
+            'bastion',
+            {
+              host: bastion.host,
+              port: bastionPort,
+              username: bastion.username,
+              ...bastionAuthentication,
+            },
+            { host: bastion.host, label: 'bastion', fingerprint: bastion.hostFingerprint }
+          )
+        );
     });
   }
 
@@ -393,13 +399,20 @@ export class SshCommandRunner {
           finalize();
           client.end();
         })
-        .connect({
-          host,
-          port,
-          username,
-          sock,
-          ...authentication,
-        } as SocketConnectConfig);
+        .connect(
+          withSshSecurity(
+            client,
+            'device',
+            {
+              host,
+              port,
+              username,
+              sock,
+              ...authentication,
+            },
+            endpoint
+          )
+        );
     });
   }
 

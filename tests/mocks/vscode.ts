@@ -199,6 +199,7 @@ export const workspace: typeof vscode.workspace = {
 export const window: typeof vscode.window = {
   createOutputChannel: vi.fn(() => ({
     info: vi.fn(),
+    warn: vi.fn(),
     appendLine: vi.fn(),
     show: vi.fn(),
     hide: vi.fn(),

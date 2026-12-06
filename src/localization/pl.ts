@@ -22,6 +22,16 @@ export const pl: typeof en = {
     cs: 'Czeski',
     hu: 'Węgierski',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'urządzenie',
+    bastion: 'host pośredniczący',
+    negotiated: '{endpoint} wynegocjował wymianę kluczy {kex} z kluczem hosta {serverHostKey}.',
+    classicalKeyExchange: '{endpoint} używa klasycznej wymiany kluczy SSH ({kex}).',
+    rsaHost: '{endpoint} uwierzytelnił hosta za pomocą RSA ({serverHostKey}).',
+    rsaUser: '{endpoint} zaakceptował uwierzytelnianie użytkownika RSA ({algorithm}).',
+    rsaKeyRejected: 'Zasady SSH odrzucają klucz użytkownika RSA skonfigurowany dla {endpoint}.',
+  },
   common: {
     add: 'Dodaj',
     cancel: 'Anuluj',

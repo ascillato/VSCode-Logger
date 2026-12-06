@@ -22,6 +22,17 @@ export const tr: typeof en = {
     cs: 'Çekçe',
     hu: 'Macarca',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'cihaz',
+    bastion: 'atlama sunucusu',
+    negotiated: '{endpoint}, {serverHostKey} sunucu anahtarıyla {kex} anahtar değişimini seçti.',
+    classicalKeyExchange: '{endpoint} klasik SSH anahtar değişimi ({kex}) kullanıyor.',
+    rsaHost: '{endpoint} sunucuyu RSA ({serverHostKey}) ile doğruladı.',
+    rsaUser: '{endpoint} RSA kullanıcı kimlik doğrulamasını ({algorithm}) kabul etti.',
+    rsaKeyRejected:
+      'SSH ilkesi, {endpoint} için yapılandırılan RSA kullanıcı anahtarını reddediyor.',
+  },
   common: {
     add: 'Ekle',
     cancel: 'İptal',

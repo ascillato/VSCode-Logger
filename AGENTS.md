@@ -88,6 +88,8 @@ The log session and log panel are intentionally modular: keep SSH orchestration 
 
 ### Working with SSH connections
 
+* Apply `src/sshSecurity.ts` to every device and bastion connection. Report the negotiated key exchange and RSA authentication, and honor the user policies `embeddedLogger.ssh.requirePostQuantumKeyExchange` and `embeddedLogger.ssh.rejectRsaAuthentication`. The esbuild plugin adds the RFC 10042 hybrid exchange to the pinned SSH dependency, so verify the bundled implementation when changing the transport.
+
 * The `ssh2` client is instantiated per session in `LogSession` or `SshTerminalSession`. When adding features such as key‑based authentication, port forwarding or custom terminal settings, configure the `Client` accordingly without blocking the UI thread. Always call `client.end()` and close streams in `dispose()` to release resources.
 * Do not hard‑code commands or credentials. Respect the `logCommand`, `showDefaultSshCommands`, and `sshCommands` specified by the user. Shared commands from `embeddedLogger.defaultSshCommands` should appear before device-specific commands only when that per-device flag is enabled. Validate user‑provided commands to avoid injection and verify host keys on connection.
 * Provide informative status messages by calling `callbacks.onStatus` at significant points (connecting, streaming, reconnecting, disconnecting). Display errors via `onError` to the Webview and `window.showErrorMessage` so users understand what failed.

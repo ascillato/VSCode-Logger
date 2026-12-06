@@ -11,6 +11,7 @@ import * as path from 'path';
 import { execFile } from 'child_process';
 import { createHash } from 'crypto';
 import type { ClientChannel, ConnectConfig } from 'ssh2';
+import { withSshSecurity } from './sshSecurity';
 import { Client } from 'ssh2';
 import type { Readable, Writable } from 'stream';
 import { promisify } from 'util';
@@ -38,8 +39,6 @@ type ForwardingClient = Client & {
     callback: (err: Error | undefined, stream: ClientChannel) => void
   ): void;
 };
-
-type SocketConnectConfig = ConnectConfig & { sock?: ClientChannel };
 
 interface ExplorerEntry {
   name: string;
@@ -2686,14 +2685,16 @@ export class SftpExplorerPanel {
         .on('close', () => {
           // handled by downstream connection close
         })
-        .connect({
-          host: bastion.host,
-          port: bastionPort,
-          username: bastion.username,
-          ...bastionAuth,
-          hostHash: 'sha256',
-          hostVerifier: (key) => this.verifyBastionHostKey(key, expectedBastionFingerprint),
-        });
+        .connect(
+          withSshSecurity(bastionClient, 'bastion', {
+            host: bastion.host,
+            port: bastionPort,
+            username: bastion.username,
+            ...bastionAuth,
+            hostHash: 'sha256',
+            hostVerifier: (key) => this.verifyBastionHostKey(key, expectedBastionFingerprint),
+          })
+        );
     });
   }
 
@@ -2753,15 +2754,17 @@ export class SftpExplorerPanel {
           this.handleDisconnect();
           finalize();
         })
-        .connect({
-          host,
-          port,
-          username,
-          sock,
-          ...auth,
-          hostHash: 'sha256',
-          hostVerifier: (key) => this.verifyHostKey(key, expectedFingerprint),
-        } as SocketConnectConfig);
+        .connect(
+          withSshSecurity(client, 'device', {
+            host,
+            port,
+            username,
+            sock,
+            ...auth,
+            hostHash: 'sha256',
+            hostVerifier: (key) => this.verifyHostKey(key, expectedFingerprint),
+          })
+        );
     });
   }
 

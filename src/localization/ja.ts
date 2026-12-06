@@ -21,6 +21,16 @@ export const ja: typeof en = {
     cs: 'チェコ語',
     hu: 'ハンガリー語',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'デバイス',
+    bastion: '踏み台',
+    negotiated: '{endpoint} はホスト鍵 {serverHostKey} で鍵交換 {kex} をネゴシエートしました。',
+    classicalKeyExchange: '{endpoint} は従来型の SSH 鍵交換 ({kex}) を使用しています。',
+    rsaHost: '{endpoint} は RSA ({serverHostKey}) でホストを認証しました。',
+    rsaUser: '{endpoint} は RSA ユーザー認証 ({algorithm}) を受け入れました。',
+    rsaKeyRejected: 'SSH ポリシーにより {endpoint} に設定された RSA ユーザー鍵が拒否されました。',
+  },
   common: {
     add: '追加',
     cancel: 'キャンセル',

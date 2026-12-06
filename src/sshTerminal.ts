@@ -9,6 +9,7 @@ import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
 import type { ClientChannel, ConnectConfig } from 'ssh2';
+import { withSshSecurity } from './sshSecurity';
 import { Client } from 'ssh2';
 import type { BastionConfig, EmbeddedDevice } from './deviceTree';
 import type { HostEndpoint } from './hostEndpoints';
@@ -32,7 +33,6 @@ type ForwardingClient = Client & {
   ): void;
 };
 
-type SocketConnectConfig = ConnectConfig & { sock?: ClientChannel };
 const ANSI_ESCAPE_SEQUENCE = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*[A-Za-z]`, 'g');
 const CONTROL_CHARACTERS = new RegExp(
   `[${String.fromCharCode(0)}-${String.fromCharCode(31)}\\x7F]`,
@@ -385,12 +385,19 @@ export class SshTerminalSession implements vscode.Pseudoterminal {
         .on('close', () => {
           this.handleConnectionLost();
         })
-        .connect({
-          host: bastion.host,
-          port: bastionPort,
-          username: bastion.username,
-          ...bastionAuthentication,
-        });
+        .connect(
+          withSshSecurity(
+            bastionClient,
+            'bastion',
+            {
+              host: bastion.host,
+              port: bastionPort,
+              username: bastion.username,
+              ...bastionAuthentication,
+            },
+            { host: bastion.host, label: 'bastion', fingerprint: bastion.hostFingerprint }
+          )
+        );
     });
   }
 
@@ -491,13 +498,20 @@ export class SshTerminalSession implements vscode.Pseudoterminal {
         .on('close', () => {
           this.handleConnectionLost();
         })
-        .connect({
-          host,
-          port,
-          username,
-          sock,
-          ...authentication,
-        } as SocketConnectConfig);
+        .connect(
+          withSshSecurity(
+            client,
+            'device',
+            {
+              host,
+              port,
+              username,
+              sock,
+              ...authentication,
+            },
+            endpoint
+          )
+        );
     });
   }
 

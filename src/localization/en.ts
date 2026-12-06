@@ -19,6 +19,16 @@ export const en = {
     cs: 'Czech',
     hu: 'Hungarian',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'device',
+    bastion: 'bastion',
+    negotiated: '{endpoint} negotiated key exchange {kex} with host key {serverHostKey}.',
+    classicalKeyExchange: '{endpoint} is using classical SSH key exchange ({kex}).',
+    rsaHost: '{endpoint} authenticated its host with RSA ({serverHostKey}).',
+    rsaUser: '{endpoint} accepted RSA user authentication ({algorithm}).',
+    rsaKeyRejected: 'SSH policy rejects the configured RSA user key for {endpoint}.',
+  },
   common: {
     add: 'Add',
     cancel: 'Cancel',

@@ -22,6 +22,16 @@ export const cs: typeof en = {
     cs: 'Čeština',
     hu: 'Maďarština',
   },
+  sshSecurity: {
+    output: 'Embedded Logger SSH',
+    device: 'zařízení',
+    bastion: 'bastion',
+    negotiated: '{endpoint} vyjednal výměnu klíčů {kex} s klíčem hostitele {serverHostKey}.',
+    classicalKeyExchange: '{endpoint} používá klasickou výměnu klíčů SSH ({kex}).',
+    rsaHost: '{endpoint} ověřil hostitele pomocí RSA ({serverHostKey}).',
+    rsaUser: '{endpoint} přijal ověření uživatele pomocí RSA ({algorithm}).',
+    rsaKeyRejected: 'Zásady SSH odmítají nakonfigurovaný uživatelský klíč RSA pro {endpoint}.',
+  },
   common: {
     add: 'Přidat',
     cancel: 'Zrušit',
