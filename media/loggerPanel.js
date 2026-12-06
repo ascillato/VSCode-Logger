@@ -1467,7 +1467,12 @@ import { registerMessageHandlers } from './loggerPanel/messaging.js';
    * @param baseMessage Message to prefix the countdown with.
    */
   function startReconnectCountdown(baseMessage = t('logPanel.connectionClosed')) {
-    if (!state.isLiveLog || !state.autoReconnectEnabled || reconnectTimeoutId) {
+    if (
+      !state.isLiveLog ||
+      !state.autoReconnectEnabled ||
+      state.autoReconnectSuspended ||
+      reconnectTimeoutId
+    ) {
       updateStatus(baseMessage, { disableButton: false });
       return;
     }
@@ -1501,20 +1506,10 @@ import { registerMessageHandlers } from './loggerPanel/messaging.js';
   function handleConnectionLoss(message) {
     setConnectionState('disconnected');
     clearReconnectTimers();
-    if (state.autoReconnectEnabled && state.isLiveLog) {
-      startReconnectCountdown(message || t('logPanel.connectionClosed'));
-      return;
-    }
-
-    updateStatus(message || t('logPanel.connectionClosed'), { disableButton: false });
+    startReconnectCountdown(message || t('logPanel.connectionClosed'));
   }
 
   function handleHostKeyMismatch(expected, received) {
-    state.autoReconnectEnabled = false;
-    if (autoReconnectToggle) {
-      setToggleState(autoReconnectToggle, false);
-      autoReconnectToggle.disabled = true;
-    }
     clearReconnectTimers();
     setConnectionState('disconnected');
     const message =
@@ -1587,9 +1582,6 @@ import { registerMessageHandlers } from './loggerPanel/messaging.js';
       state.defaultConnectedStatus = text;
       setConnectionState('connected');
       updateStatus(text, { disableButton: false });
-      if (autoReconnectToggle) {
-        autoReconnectToggle.disabled = false;
-      }
       return;
     }
 

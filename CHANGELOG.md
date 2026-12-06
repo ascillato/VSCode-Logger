@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - None.
 
 ### Fixed
+- Restore the log panel's auto-reconnect preference after accepting a changed SSH fingerprint and reconnecting.
 - Prompt before merging same-named folders during SFTP copies. Confirming overwrites matching files and preserves destination-only files.
 - Skip SSH credential prompts for private keys on devices and bastion hosts.
 - Restore API documentation generation with a scoped TypeDoc compatibility fix while retaining the minimatch security override.

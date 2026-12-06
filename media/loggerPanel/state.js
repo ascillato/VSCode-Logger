@@ -74,6 +74,7 @@ export function createStateController(vscode) {
     activeSearchEntry: -1,
     isLiveLog: true,
     autoReconnectEnabled: true,
+    autoReconnectSuspended: false,
     connectionState: 'unknown',
     maxEntries: 100000,
     statusText: '',

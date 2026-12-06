@@ -21,6 +21,14 @@ export function registerMessageHandlers({
   setToggleState,
   isDefaultLogCommandMessage,
 }) {
+  function updateAutoReconnectToggle() {
+    const toggle = elements.autoReconnectToggle;
+    if (toggle) {
+      toggle.disabled = state.autoReconnectSuspended;
+      setToggleState(toggle, state.autoReconnectEnabled && !state.autoReconnectSuspended);
+    }
+  }
+
   /**
    * Applies incoming messages to local state and UI elements.
    */
@@ -84,7 +92,7 @@ export function registerMessageHandlers({
           elements.reconnectButton.classList.add('hidden');
         }
         setToggleState(elements.autoScrollToggle, state.autoScrollEnabled);
-        setToggleState(elements.autoReconnectToggle, state.autoReconnectEnabled);
+        updateAutoReconnectToggle();
         handlers.updatePresetDropdown();
         handlers.applyFilters();
         break;
@@ -120,7 +128,13 @@ export function registerMessageHandlers({
         }
         break;
       case 'hostKeyMismatch':
+        state.autoReconnectSuspended = true;
+        updateAutoReconnectToggle();
         handlers.handleHostKeyMismatch(message.expected, message.received);
+        break;
+      case 'sessionConnected':
+        state.autoReconnectSuspended = false;
+        updateAutoReconnectToggle();
         break;
       case 'sessionClosed':
         handlers.handleSessionClosed(message.message, message.closedAt);

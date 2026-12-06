@@ -109,6 +109,7 @@ describe('LogPanel (unit)', () => {
     callbacks.onStatus('Reconnecting...');
     expect(sharedLogService.getState(trackedDevice.id)).toEqual({ state: 'reconnecting' });
     callbacks.onConnectedEndpoint({ host: device.host, label: 'primary' });
+    expect(webviewPanel.webview.postMessage).toHaveBeenCalledWith({ type: 'sessionConnected' });
     callbacks.onStatus('Streaming logs');
     expect(sharedLogService.getState(trackedDevice.id)).toEqual({ state: 'connected' });
 

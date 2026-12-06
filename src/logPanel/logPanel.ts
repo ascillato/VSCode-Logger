@@ -238,6 +238,7 @@ export class LogPanel {
         onConnectedEndpoint: (endpoint): void => {
           sharedLogService.setState(this.device!.id, { state: 'connected' });
           this.preferredReconnectHost = endpoint.host;
+          void this.panel.webview.postMessage({ type: 'sessionConnected' });
         },
       },
       {
