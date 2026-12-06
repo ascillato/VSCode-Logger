@@ -32,22 +32,6 @@ If you like the extension, please [rate it](https://marketplace.visualstudio.com
 - **Secure by default**: passwords and key passphrases live in VS Code Secret Storage.
 - **Privacy focused**. **No telemetry**. Everything **runs locally**.
 
-## Getting started
-
-1. **Install** the extension (see below).
-2. Open the **Embedded Logger** view from the Activity Bar (terminal icon).
-3. Open the configuration with the edit icon (🖍) to launch the Device Manager, add your devices and start streaming logs.
-
-For the full setup and configuration reference, see the [Detailed Usage and Configuration guide](https://ascillato.github.io/VSCode-Logger/detailed-usage.html).
-
-## Installation
-
-- From the VS Code Extensions view, search for **Embedded Device Logger** (Publisher: Scallant),
-- or from Quick Open (Ctrl/Cmd+P): `ext install Scallant.embedded-device-logger`,
-- or from a terminal: `code --install-extension Scallant.embedded-device-logger`.
-
-Visit the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=Scallant.embedded-device-logger) for more details.
-
 ## Motivation behind the development of this VSCode Extension
 
 When you develop, debug, or audit software for **embedded Linux devices**, logs are everything.
@@ -78,9 +62,21 @@ So I built it.
 
 More about this story at [Medium Article](https://medium.com/@ascillato/debugging-embedded-linux-devices-from-vs-code-without-living-in-the-terminal-3c93d9342ab8?source=friends_link&sk=dd4fc69407ac03fd81c42f304855cdcf)
 
-## For developers
+## Getting started
 
-Want to build from source or contribute? `npm run compile` type-checks the extension and creates a readable bundle at `out/extension.js`, while `npm run watch` keeps that output up to date during development. Packaging automatically runs `npm run compile:production` to minify the bundle; source maps and documentation screenshots are excluded from the VSIX to reduce download size. See the [Developer Setup and Workflow](https://ascillato.github.io/VSCode-Logger/developer-guide.html) for packaging, local installs, and contribution guidelines. The project is open to pull requests. Please, check the [CONTRIBUTING guide](https://ascillato.github.io/VSCode-Logger/code-development.html) and the [Code Architecture Overview](https://ascillato.github.io/VSCode-Logger/extension-overview.html) before submitting.
+1. **Install** the extension (see below).
+2. Open the **Embedded Logger** view from the Activity Bar (terminal icon).
+3. Open the configuration with the edit icon (🖍) to launch the Device Manager, add your devices and start streaming logs.
+
+For the full setup and configuration reference, see the [Detailed Usage and Configuration guide](https://ascillato.github.io/VSCode-Logger/detailed-usage.html).
+
+## Installation
+
+- From the VS Code Extensions view, search for **Embedded Device Logger** (Publisher: Scallant),
+- or from Quick Open (Ctrl/Cmd+P): `ext install Scallant.embedded-device-logger`,
+- or from a terminal: `code --install-extension Scallant.embedded-device-logger`.
+
+Visit the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=Scallant.embedded-device-logger) for more details.
 
 ## SSH post-quantum migration
 
@@ -125,3 +121,7 @@ Authorized-action tools are `list_custom_commands` and `run_custom_command`. Ena
 All MCP output and safe errors pass through centralized redaction and size limits; original UI/saved logs are unchanged. Requests, logs, searches, journal lines, diagnostic execution time, and outputs are bounded. Secret Storage is not reachable. Device metadata omits hosts, usernames, key paths, fingerprints, passwords, passphrases, and bastions. Custom actions write metadata-only audit events (timestamp, device, command, success, duration) to the MCP Output Channel without stdout/stderr or secrets. The listener and sockets are unreferenced so MCP cannot keep VS Code alive.
 
 Current limitations: live MCP history starts when a remote log panel collects lines; imported offline files remain UI-only. Diagnostics require common Linux utilities such as systemd/journalctl, `ip`, `ss`, and `/proc`. Diagnostic execution reuses the existing bounded SSH command runner rather than exposing the underlying connection or credentials.
+
+## For developers
+
+Want to build from source or contribute? `npm run compile` type-checks the extension and creates a readable bundle at `out/extension.js`, while `npm run watch` keeps that output up to date during development. Packaging automatically runs `npm run compile:production` to minify the bundle; source maps and documentation screenshots are excluded from the VSIX to reduce download size. See the [Developer Setup and Workflow](https://ascillato.github.io/VSCode-Logger/developer-guide.html) for packaging, local installs, and contribution guidelines. The project is open to pull requests. Please, check the [CONTRIBUTING guide](https://ascillato.github.io/VSCode-Logger/code-development.html) and the [Code Architecture Overview](https://ascillato.github.io/VSCode-Logger/extension-overview.html) before submitting.
