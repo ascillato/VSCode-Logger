@@ -84,11 +84,7 @@ export class LogSession {
     this.bastionVerifier = this.bastionConfig
       ? new HostKeyVerifier(`${this.device.name} bastion`, 'bastion', callbacks.onHostKeyMismatch)
       : undefined;
-    this.fingerprintPersistence = new FingerprintPersistence(
-      this.device,
-      this.context,
-      () => this.bastionConfig
-    );
+    this.fingerprintPersistence = new FingerprintPersistence(this.device);
     const defaultCreateClient = (): Client => new Client();
     const defaultCreateForwardingClient = (): ForwardingClient => new Client() as ForwardingClient;
     this.clientFactory = {
@@ -230,7 +226,7 @@ export class LogSession {
       authentication,
       logCommand,
       device: this.device,
-      bastion: this.bastionConfig,
+      bastion: this.authenticator.getBastionConfig(),
       bastionAuthentication,
       onStreamReady: (stream): void => this.attachStream(stream),
     });

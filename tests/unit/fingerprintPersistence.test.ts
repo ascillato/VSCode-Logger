@@ -1,15 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('vscode', () => import('../mocks/vscode'));
 
 import type { EmbeddedDevice } from '../../src/deviceTree';
 import { FingerprintPersistence } from '../../src/logSession/fingerprintPersistence';
-import {
-  ConfigurationTarget,
-  createExtensionContext,
-  resetWorkspaceConfiguration,
-  workspace,
-} from '../mocks/vscode';
+import { ConfigurationTarget, resetWorkspaceConfiguration, workspace } from '../mocks/vscode';
 
 const baseDevice: EmbeddedDevice = {
   id: 'device-1',
@@ -23,16 +18,14 @@ const baseDevice: EmbeddedDevice = {
 };
 
 describe('FingerprintPersistence', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('persists missing primary and bastion fingerprints to config and local state', async () => {
     resetWorkspaceConfiguration();
     await workspace.getConfiguration('embeddedLogger').update('devices', [{ ...baseDevice }]);
     const updateSpy = vi.spyOn(workspace.getConfiguration('embeddedLogger'), 'update');
     const device = { ...baseDevice };
-    const persistence = new FingerprintPersistence(
-      device,
-      createExtensionContext(),
-      () => device.bastion
-    );
+    const persistence = new FingerprintPersistence(device);
     const endpoint = { host: 'device.local', label: 'primary' as const };
 
     await persistence.persistIfMissing(endpoint, { display: 'SHA256:primary', hex: '1111' });
@@ -68,11 +61,7 @@ describe('FingerprintPersistence', () => {
       ...baseDevice,
       secondaryHost: 'backup.local',
     };
-    const persistence = new FingerprintPersistence(
-      device,
-      createExtensionContext(),
-      () => device.bastion
-    );
+    const persistence = new FingerprintPersistence(device);
     const endpoint = {
       host: 'backup.local',
       label: 'secondary' as const,
@@ -93,11 +82,7 @@ describe('FingerprintPersistence', () => {
   it('does nothing when persistence prerequisites are not met', async () => {
     resetWorkspaceConfiguration();
     const device = { ...baseDevice, hostFingerprint: 'SHA256:existing' };
-    const persistence = new FingerprintPersistence(
-      device,
-      createExtensionContext(),
-      () => device.bastion
-    );
+    const persistence = new FingerprintPersistence(device);
     const updateSpy = vi.spyOn(workspace.getConfiguration('embeddedLogger'), 'update');
     updateSpy.mockClear();
 
@@ -111,9 +96,10 @@ describe('FingerprintPersistence', () => {
     expect(updateSpy).not.toHaveBeenCalled();
   });
 
-  it('chooses available configuration scopes and preserves bastion data without a provider value', async () => {
+  it('chooses available configuration scopes and saves the configured bastion', async () => {
     resetWorkspaceConfiguration();
     const config = workspace.getConfiguration('embeddedLogger');
+    await config.update('devices', [{ ...baseDevice }]);
     vi.spyOn(config, 'inspect').mockReturnValueOnce({
       key: 'devices',
       defaultValue: [{ ...baseDevice }],
@@ -121,21 +107,18 @@ describe('FingerprintPersistence', () => {
     });
     const updateSpy = vi.spyOn(config, 'update');
     const device = { ...baseDevice };
-    const persistence = new FingerprintPersistence(
-      device,
-      createExtensionContext(),
-      () => undefined
-    );
+    const persistence = new FingerprintPersistence(device);
     const bastionEndpoint = { host: 'bastion.local', label: 'bastion' as const };
 
     await persistence.updateDeviceHostFingerprint('SHA256:bastion', bastionEndpoint);
 
+    const savedBastion = { ...baseDevice.bastion, hostFingerprint: 'SHA256:bastion' };
     expect(updateSpy).toHaveBeenCalledWith(
       'devices',
-      [expect.objectContaining({ bastion: baseDevice.bastion })],
+      [expect.objectContaining({ bastion: savedBastion })],
       ConfigurationTarget.Global
     );
-    expect(device.bastion).toEqual(baseDevice.bastion);
+    expect(device.bastion).toEqual(savedBastion);
     expect(bastionEndpoint.fingerprint).toBe('SHA256:bastion');
 
     vi.spyOn(config, 'inspect').mockReturnValueOnce({
@@ -153,5 +136,55 @@ describe('FingerprintPersistence', () => {
       [expect.objectContaining({ hostFingerprint: 'SHA256:primary-folder' })],
       ConfigurationTarget.WorkspaceFolder
     );
+  });
+
+  it('preserves an accepted replacement when another session saves a first-use fingerprint', async () => {
+    resetWorkspaceConfiguration();
+    const config = workspace.getConfiguration('embeddedLogger');
+    const first = { ...baseDevice, hostFingerprint: 'SHA256:old' };
+    const second = { ...baseDevice, id: 'device-2', host: 'other.local' };
+    await config.update('devices', [first, second]);
+    const update = config.update.bind(config);
+    vi.spyOn(config, 'update').mockImplementation(async (key, value, target) => {
+      await Promise.resolve();
+      await update(key, value, target);
+    });
+
+    await Promise.all([
+      new FingerprintPersistence({ ...first }).updateDeviceHostFingerprint('SHA256:accepted', {
+        host: first.host,
+        label: 'primary',
+        fingerprint: first.hostFingerprint,
+      }),
+      new FingerprintPersistence({ ...second }).persistIfMissing(
+        { host: second.host, label: 'primary' },
+        { display: 'SHA256:learned', hex: '2222' }
+      ),
+    ]);
+
+    expect(config.get<EmbeddedDevice[]>('devices')).toMatchObject([
+      { id: first.id, hostFingerprint: 'SHA256:accepted' },
+      { id: second.id, hostFingerprint: 'SHA256:learned' },
+    ]);
+  });
+
+  it('reports when a write leaves the old fingerprint active', async () => {
+    resetWorkspaceConfiguration();
+    const config = workspace.getConfiguration('embeddedLogger');
+    const device = { ...baseDevice, hostFingerprint: 'SHA256:old' };
+    await config.update('devices', [{ ...device }]);
+    vi.spyOn(config, 'update').mockResolvedValue(undefined);
+    const endpoint = {
+      host: device.host,
+      label: 'primary' as const,
+      fingerprint: device.hostFingerprint,
+    };
+    const persistence = new FingerprintPersistence(device);
+
+    await expect(
+      persistence.updateDeviceHostFingerprint('SHA256:accepted', endpoint)
+    ).rejects.toThrow('Could not save the SSH host fingerprint');
+    expect(device.hostFingerprint).toBe('SHA256:old');
+    expect(endpoint.fingerprint).toBe('SHA256:old');
   });
 });

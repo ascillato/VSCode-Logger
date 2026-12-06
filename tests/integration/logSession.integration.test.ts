@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('vscode', () => import('../mocks/vscode'));
@@ -8,13 +9,67 @@ vi.mock('../../src/passwordManager', () => ({
   },
 }));
 
+import { getEmbeddedLoggerConfiguration } from '../../src/configuration';
 import type { EmbeddedDevice } from '../../src/deviceTree';
 import { LogSession } from '../../src/logSession';
-import { createExtensionContext, resetWorkspaceConfiguration, workspace } from '../mocks/vscode';
+import {
+  createExtensionContext,
+  resetWorkspaceConfiguration,
+  setWarningMessageResponse,
+  window,
+  workspace,
+} from '../mocks/vscode';
 import { createMockClient } from '../mocks/ssh';
 import type { MockSshChannel } from '../mocks/ssh';
 
 describe('LogSession (integration)', () => {
+  it('reuses an accepted fingerprint when reopening logs with password authentication', async () => {
+    resetWorkspaceConfiguration();
+    setWarningMessageResponse('Update fingerprint and connect');
+    await workspace.getConfiguration('embeddedLogger').update('devices', [
+      {
+        id: 'password-device',
+        name: 'Password Device',
+        host: 'password.example.com',
+        username: 'root',
+        hostFingerprint: `SHA256:${Buffer.alloc(32).toString('base64')}`,
+      },
+    ]);
+    const context = createExtensionContext();
+    const onError = vi.fn();
+    const onConnectedEndpoint = vi.fn();
+    const createClient = vi.fn(() => createMockClient());
+    const openLogs = (): LogSession =>
+      new LogSession(
+        getEmbeddedLoggerConfiguration().devices[0],
+        context,
+        { onError, onConnectedEndpoint, onLine: vi.fn(), onStatus: vi.fn(), onClose: vi.fn() },
+        { createClient }
+      );
+
+    const firstSession = openLogs();
+    await firstSession.start();
+    firstSession.dispose();
+
+    const expected = `SHA256:${createHash('sha256').update('mock-host-key').digest('base64')}`;
+    expect(getEmbeddedLoggerConfiguration().devices[0].hostFingerprint).toBe(expected);
+    expect(window.showWarningMessage).toHaveBeenCalledTimes(1);
+
+    const reopenedSession = openLogs();
+    await reopenedSession.start();
+    reopenedSession.dispose();
+
+    expect(window.showWarningMessage).toHaveBeenCalledTimes(1);
+    expect(createClient).toHaveBeenCalledTimes(3);
+    expect(createClient.mock.results[2].value.lastConnectConfig).toMatchObject({
+      username: 'root',
+      password: 'mock-password',
+    });
+    expect(createClient.mock.results[2].value.lastConnectConfig?.privateKey).toBeUndefined();
+    expect(onConnectedEndpoint).toHaveBeenCalledTimes(2);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('streams log lines and captures host fingerprints', async () => {
     resetWorkspaceConfiguration();
     const context = createExtensionContext();

@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - None.
 
 ### Fixed
-- None.
+- Preserve accepted SSH host fingerprints when multiple log sessions save their device settings at the same time.
 
 ### Security
 

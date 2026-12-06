@@ -88,6 +88,8 @@ The log session and log panel are intentionally modular: keep SSH orchestration 
 
 ### Working with SSH connections
 
+* Serialize log-session updates to `embeddedLogger.devices` in `FingerprintPersistence` and confirm that the saved fingerprint is visible in the active settings before retrying. Preserve the pins for other devices and endpoints.
+
 * Keep the Devices toolbar's **Show SSH Output** action before the ping action and tie its visibility to the SSH diagnostics channel in `src/sshSecurity.ts`.
 
 * Apply `src/sshSecurity.ts` to every device and bastion connection. Report the negotiated key exchange and RSA authentication, and honor the user policies `embeddedLogger.ssh.requirePostQuantumKeyExchange` and `embeddedLogger.ssh.rejectRsaAuthentication`. The esbuild plugin adds hybrid key exchanges and OpenSSH composite signatures to the pinned SSH dependency. Verify the bundled implementation and packaged NTRU Prime module when changing the transport.

@@ -99,42 +99,43 @@ export class ConnectionManager {
     return new Promise<ActiveConnection>((resolve, reject) => {
       const bastionClient = this.clientFactory.createForwardingClient();
       const bastionPort = bastion.port ?? 22;
+      const onConnectionError = (error: unknown): void => {
+        bastionClient.end();
+        reject(this.normalizeError(error, 'Failed to connect through bastion.'));
+      };
 
       this.callbacks.onStatus(`Connecting to bastion ${bastion.host}:${bastionPort} ...`);
 
       bastionClient
         .on('ready', () => {
-          void this.persistence.persistIfMissing(
-            bastionEndpoint,
-            this.bastionVerifier?.getLastSeen()
-          );
-          this.callbacks.onStatus(
-            `Connected to bastion. Tunneling to ${request.endpoint.host}:${
-              request.device.port ?? 22
-            } ...`
-          );
-          bastionClient.forwardOut(
-            '127.0.0.1',
-            0,
-            request.endpoint.host,
-            request.device.port ?? 22,
-            (err: Error | undefined, stream: ClientChannel) => {
-              if (err) {
-                reject(err);
-                return;
-              }
+          void this.persistence
+            .persistIfMissing(bastionEndpoint, this.bastionVerifier?.getLastSeen())
+            .then(() => {
+              this.callbacks.onStatus(
+                `Connected to bastion. Tunneling to ${request.endpoint.host}:${
+                  request.device.port ?? 22
+                } ...`
+              );
+              bastionClient.forwardOut(
+                '127.0.0.1',
+                0,
+                request.endpoint.host,
+                request.device.port ?? 22,
+                (err: Error | undefined, stream: ClientChannel) => {
+                  if (err) {
+                    bastionClient.end();
+                    reject(err);
+                    return;
+                  }
 
-              request.onStreamReady?.(stream);
-              void this.connectToEndpoint(request, stream)
-                .then((connection) => resolve({ ...connection, bastionClient }))
-                .catch((connectionError: unknown) => {
-                  bastionClient.end();
-                  reject(
-                    this.normalizeError(connectionError, 'Failed to connect through bastion.')
-                  );
-                });
-            }
-          );
+                  request.onStreamReady?.(stream);
+                  void this.connectToEndpoint(request, stream)
+                    .then((connection) => resolve({ ...connection, bastionClient }))
+                    .catch(onConnectionError);
+                }
+              );
+            })
+            .catch(onConnectionError);
         })
         .on('error', (err) => {
           const failure = this.bastionVerifier?.getFailure();
@@ -188,16 +189,24 @@ export class ConnectionManager {
 
       client
         .on('ready', () => {
-          void this.persistence.persistIfMissing(request.endpoint, this.hostVerifier.getLastSeen());
-          this.callbacks.onStatus('Connected. Streaming logs...');
-          client.exec(request.logCommand, (err, stream) => {
-            if (err) {
-              reject(err);
-              return;
-            }
-            request.onStreamReady?.(stream);
-            resolve({ client, stream });
-          });
+          void this.persistence
+            .persistIfMissing(request.endpoint, this.hostVerifier.getLastSeen())
+            .then(() => {
+              this.callbacks.onStatus('Connected. Streaming logs...');
+              client.exec(request.logCommand, (err, stream) => {
+                if (err) {
+                  client.end();
+                  reject(err);
+                  return;
+                }
+                request.onStreamReady?.(stream);
+                resolve({ client, stream });
+              });
+            })
+            .catch((error: unknown) => {
+              client.end();
+              reject(this.normalizeError(error, 'Failed to connect to the device.'));
+            });
         })
         .on('error', (err) => {
           const failure = this.hostVerifier.getFailure();

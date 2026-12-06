@@ -88,6 +88,8 @@ The log session and log panel are intentionally modular: keep SSH orchestration 
 
 ### Working with SSH connections
 
+* Serialize log-session updates to `embeddedLogger.devices` in `FingerprintPersistence` and confirm that the saved fingerprint is visible in the active settings before retrying. Preserve the pins for other devices and endpoints.
+
 The Device Manager's **Require Post-Quantum Key Exchange** and **Reject RSA authentication** checkboxes update VS Code user settings, including when the device configuration is workspace-scoped.
 
 Route SSH Output through `src/sshSecurity.ts` so the Devices toolbar reflects whether the channel contains diagnostics.
