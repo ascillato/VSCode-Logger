@@ -3,5 +3,6 @@
   "embeddedLogger.views.devicesView.name": "Устройства",
   "embeddedLogger.commands.openLocalLogFile.title": "Открыть локальный файл журнала",
   "embeddedLogger.commands.editDevicesConfig.title": "Изменить конфигурацию устройств",
+  "embeddedLogger.commands.showSshOutput.title": "Показать вывод SSH",
   "embeddedLogger.commands.pingAllDevices.title": "Проверить настроенные устройства"
 }

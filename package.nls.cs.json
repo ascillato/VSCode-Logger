@@ -3,5 +3,6 @@
   "embeddedLogger.views.devicesView.name": "Zařízení",
   "embeddedLogger.commands.openLocalLogFile.title": "Otevřít místní soubor protokolu",
   "embeddedLogger.commands.editDevicesConfig.title": "Upravit konfiguraci zařízení",
+  "embeddedLogger.commands.showSshOutput.title": "Zobrazit výstup SSH",
   "embeddedLogger.commands.pingAllDevices.title": "Otestovat nakonfigurovaná zařízení pingem"
 }

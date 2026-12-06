@@ -23,6 +23,9 @@ export const it: typeof en = {
     hu: 'Ungherese',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'Rifiuta autenticazione RSA',
+    rejectRsaAuthenticationDescription:
+      'Rifiuta le chiavi RSA dell’host e dell’utente per tutti i dispositivi e i bastion.',
     output: 'Embedded Logger SSH',
     device: 'dispositivo',
     bastion: 'bastion',

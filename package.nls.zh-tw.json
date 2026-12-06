@@ -3,5 +3,6 @@
   "embeddedLogger.views.devicesView.name": "裝置",
   "embeddedLogger.commands.openLocalLogFile.title": "開啟本機記錄檔",
   "embeddedLogger.commands.editDevicesConfig.title": "編輯裝置設定",
+  "embeddedLogger.commands.showSshOutput.title": "顯示 SSH 輸出",
   "embeddedLogger.commands.pingAllDevices.title": "Ping 已設定的裝置"
 }

@@ -33,7 +33,7 @@ describe('AuthenticationProvider', () => {
     const context = createExtensionContext();
     const passphrase = 'key-passphrase';
     const privateKey = Buffer.from(
-      utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase }).private
+      utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase, rounds: 1 }).private
     );
     const passwordManager = {
       getPassphrase: vi.fn(async () => passphrase),
@@ -103,7 +103,7 @@ describe('AuthenticationProvider', () => {
     const context = createExtensionContext();
     const passphrase = 'bastion-passphrase';
     const privateKey = Buffer.from(
-      utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase }).private
+      utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase, rounds: 1 }).private
     );
     const passwordManager = {
       getPassphrase: vi.fn(async () => passphrase),

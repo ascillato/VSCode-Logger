@@ -1577,13 +1577,16 @@ describe('SftpExplorerPanel', () => {
       const bastionKeyPath = path.join(tempDir, 'id_jump');
       const passphrase = 'device-passphrase';
       const bastionPassphrase = 'bastion-passphrase';
+      // The fixture keys only need to exercise encrypted key handling.
       const privateKey = Buffer.from(
-        utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase }).private
+        utils.generateKeyPairSync('ed25519', { cipher: 'aes256-ctr', passphrase, rounds: 1 })
+          .private
       );
       const bastionKey = Buffer.from(
         utils.generateKeyPairSync('ed25519', {
           cipher: 'aes256-ctr',
           passphrase: bastionPassphrase,
+          rounds: 1,
         }).private
       );
       await fs.writeFile(keyPath, privateKey);

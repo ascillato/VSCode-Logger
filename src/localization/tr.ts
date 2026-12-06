@@ -23,6 +23,9 @@ export const tr: typeof en = {
     hu: 'Macarca',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'RSA kimlik doğrulamasını reddet',
+    rejectRsaAuthenticationDescription:
+      'Tüm cihazlar ve atlama sunucuları için RSA sunucu ve kullanıcı anahtarlarını reddeder.',
     output: 'Embedded Logger SSH',
     device: 'cihaz',
     bastion: 'atlama sunucusu',

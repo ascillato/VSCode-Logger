@@ -22,6 +22,9 @@ export const ko: typeof en = {
     hu: '헝가리어',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'RSA 인증 거부',
+    rejectRsaAuthenticationDescription:
+      '모든 장치와 배스천의 RSA 호스트 키와 RSA 사용자 키를 거부합니다.',
     output: 'Embedded Logger SSH',
     device: '장치',
     bastion: '배스천',

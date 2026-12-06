@@ -3,5 +3,6 @@
   "embeddedLogger.views.devicesView.name": "Appareils",
   "embeddedLogger.commands.openLocalLogFile.title": "Ouvrir un fichier journal local",
   "embeddedLogger.commands.editDevicesConfig.title": "Modifier la configuration des appareils",
+  "embeddedLogger.commands.showSshOutput.title": "Afficher la sortie SSH",
   "embeddedLogger.commands.pingAllDevices.title": "Envoyer un ping aux appareils configurés"
 }

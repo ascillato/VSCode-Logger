@@ -6,18 +6,52 @@ import { HostKeyVerifier } from './logSession/hostKeyVerifier';
 
 const hybridKeyExchange = 'mlkem768x25519-sha256';
 const rsaAlgorithm = /^(?:ssh-rsa|rsa-sha2-(?:256|512))$/;
-let diagnostics: vscode.LogOutputChannel | undefined;
+const outputAvailableContext = 'embeddedLogger.sshOutputAvailable';
+let writeDiagnostic: ((level: 'info' | 'warn', message: string) => void) | undefined;
 const warnedEndpoints = new Set<string>();
 
 export function registerSshSecurityDiagnostics(context: vscode.ExtensionContext): void {
   const channel = vscode.window.createOutputChannel(localize('sshSecurity.output'), { log: true });
-  diagnostics = channel;
-  context.subscriptions.push(channel, {
-    dispose() {
-      diagnostics = undefined;
-      warnedEndpoints.clear();
-    },
-  });
+  // VS Code identifies extension log documents by extension ID and log filename.
+  const outputPath = `${context.extension.id}.${channel.name}.log`;
+  let hasOutput = false;
+  void vscode.commands.executeCommand('setContext', outputAvailableContext, false);
+
+  const setHasOutput = (available: boolean): void => {
+    if (hasOutput !== available) {
+      hasOutput = available;
+      void vscode.commands.executeCommand('setContext', outputAvailableContext, available);
+    }
+  };
+
+  writeDiagnostic = (level, message): void => {
+    const entryLevel = level === 'info' ? vscode.LogLevel.Info : vscode.LogLevel.Warning;
+    if (channel.logLevel !== vscode.LogLevel.Off && channel.logLevel <= entryLevel) {
+      channel[level](message);
+      setHasOutput(true);
+    }
+  };
+
+  context.subscriptions.push(
+    channel,
+    vscode.commands.registerCommand('embeddedLogger.showSshOutput', () => channel.show()),
+    vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
+      if (
+        contentChanges.length > 0 &&
+        document.uri.scheme === 'output' &&
+        document.uri.path === outputPath
+      ) {
+        setHasOutput(document.lineCount > 1 || document.lineAt(0).text !== '');
+      }
+    }),
+    {
+      dispose() {
+        writeDiagnostic = undefined;
+        warnedEndpoints.clear();
+        setHasOutput(false);
+      },
+    }
+  );
 }
 
 export function withSshSecurity<T extends ConnectConfig>(
@@ -52,10 +86,10 @@ export function withSshSecurity<T extends ConnectConfig>(
 
   client.on('handshake', ({ kex, serverHostKey }) => {
     const values = { endpoint, kex, serverHostKey };
-    diagnostics?.info(localize('sshSecurity.negotiated', values));
-    if (kex !== hybridKeyExchange && diagnostics) {
+    writeDiagnostic?.('info', localize('sshSecurity.negotiated', values));
+    if (kex !== hybridKeyExchange && writeDiagnostic) {
       const message = localize('sshSecurity.classicalKeyExchange', values);
-      diagnostics.warn(message);
+      writeDiagnostic('warn', message);
       const warningKey = `${kind}:${address}`;
       if (!warnedEndpoints.has(warningKey)) {
         warnedEndpoints.add(warningKey);
@@ -63,13 +97,13 @@ export function withSshSecurity<T extends ConnectConfig>(
       }
     }
     if (rsaAlgorithm.test(serverHostKey)) {
-      diagnostics?.warn(localize('sshSecurity.rsaHost', values));
+      writeDiagnostic?.('warn', localize('sshSecurity.rsaHost', values));
     }
   });
 
   client.on('publicKeyAuthentication', (algorithm) => {
     if (rsaAlgorithm.test(algorithm)) {
-      diagnostics?.warn(localize('sshSecurity.rsaUser', { endpoint, algorithm }));
+      writeDiagnostic?.('warn', localize('sshSecurity.rsaUser', { endpoint, algorithm }));
     }
   });
 

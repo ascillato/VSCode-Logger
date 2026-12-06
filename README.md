@@ -82,10 +82,14 @@ Visit the [Marketplace page](https://marketplace.visualstudio.com/items?itemName
 
 SSH connections prefer the hybrid `mlkem768x25519-sha256` key exchange. The device and any bastion negotiate independently. If a server lacks this algorithm, the extension can use a classical key exchange and shows a warning the first time it does so for that endpoint in a VS Code session. The **Embedded Logger SSH** Output channel records the negotiated key exchange, host key algorithm, and any successful RSA user authentication.
 
+When the channel has entries, **Show SSH Output** appears immediately before **Ping Configured Devices** in the Devices toolbar and opens the channel.
+
 | VS Code user setting | Default | Effect |
 | --- | --- | --- |
 | `embeddedLogger.ssh.requirePostQuantumKeyExchange` | `false` | Require `mlkem768x25519-sha256` on both the device and bastion connections. |
 | `embeddedLogger.ssh.rejectRsaAuthentication` | `false` | Reject RSA host keys and configured RSA user keys on both connections. |
+
+To edit the RSA policy from the extension, open **Embedded Logger: Edit Devices Configuration**, select **Reject RSA authentication** under **Defaults**, and click **Save changes**. This user setting applies to all device and bastion connections.
 
 Hybrid key exchange protects the session keys. Host and user authentication still use classical signatures. Enable the required key exchange setting once all SSH servers on the connection path support it, for example OpenSSH 9.9 or later. To phase out RSA, rotate host and user keys first. Verify replacement host fingerprints through a trusted channel and update the corresponding device or bastion fingerprints before enabling the RSA policy. Ed25519 is an alternative to RSA for classical authentication.
 

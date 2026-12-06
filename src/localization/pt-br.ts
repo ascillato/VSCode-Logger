@@ -23,6 +23,9 @@ export const ptBr: typeof en = {
     hu: 'Húngaro',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'Rejeitar autenticação RSA',
+    rejectRsaAuthenticationDescription:
+      'Rejeita chaves RSA de host e de usuário em todos os dispositivos e bastiões.',
     output: 'Embedded Logger SSH',
     device: 'dispositivo',
     bastion: 'bastião',

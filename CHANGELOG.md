@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.11.0] - UNRELEASED [POST-QUANTUM-SUPPORT]
 
 ### Added
-- None.
+- Add the **Reject RSA authentication** checkbox to the Device Manager.
+- Show an SSH Output shortcut in the Devices toolbar when SSH diagnostics are available.
 
 ### Changed
 - Updated dependencies to the latest compatible releases.

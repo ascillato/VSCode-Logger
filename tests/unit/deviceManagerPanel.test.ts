@@ -8,6 +8,7 @@ import {
   Uri,
   commands,
   createExtensionContext,
+  fireDidChangeConfiguration,
   getCreatedWebviews,
   resetCreatedWebviews,
   setOpenDialogResponse,
@@ -65,6 +66,8 @@ describe('DeviceManagerPanel', () => {
     expect(html).toContain('<tr id="devicesHeader"></tr>');
     expect(html).not.toContain('<th>ID</th>');
     expect(html).toContain('id="defaultEnableEmbeddedWebBrowser"');
+    expect(html).toContain('id="rejectRsaAuthentication"');
+    expect(html).toContain('<span>Reject RSA authentication</span>');
     expect(html).toContain('<h2>Groups</h2>');
     expect(html).toContain('id="addGroup"');
     expect(html).toContain('id="removeSelectedGroups"');
@@ -95,6 +98,56 @@ describe('DeviceManagerPanel', () => {
       }),
       devices: [],
       groups: [],
+    });
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: 'sshSecurityState',
+      rejectRsaAuthentication: false,
+    });
+  });
+
+  it.each([true, false])('saves RSA rejection (%s) as a user setting', async (enabled) => {
+    const panel = createPanel();
+    const config = workspace.getConfiguration('embeddedLogger');
+    const update = vi.spyOn(config, 'update');
+
+    panel.__fireMessage({
+      type: 'save',
+      defaults: {
+        defaultPort: 22,
+        defaultLogCommand: 'tail -F /var/log/syslog',
+        defaultEnableSshTerminal: true,
+        defaultEnableSftpExplorer: true,
+        defaultEnableWebBrowser: true,
+        defaultEnableEmbeddedWebBrowser: true,
+        defaultSshCommands: [],
+        maxLinesPerTab: 100000,
+      },
+      groups: [],
+      devices: [],
+      rejectRsaAuthentication: enabled,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(update).toHaveBeenCalledWith('devices', [], vscode.ConfigurationTarget.Workspace);
+    expect(update).toHaveBeenCalledWith(
+      'ssh.rejectRsaAuthentication',
+      enabled,
+      vscode.ConfigurationTarget.Global
+    );
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: 'sshSecurityState',
+      rejectRsaAuthentication: enabled,
+    });
+  });
+
+  it('refreshes RSA rejection when the user changes it in VS Code Settings', async () => {
+    const panel = createPanel();
+    await workspace.getConfiguration('embeddedLogger').update('ssh.rejectRsaAuthentication', true);
+    fireDidChangeConfiguration('embeddedLogger.ssh.rejectRsaAuthentication');
+
+    expect(panel.webview.postMessage).toHaveBeenCalledWith({
+      type: 'sshSecurityState',
+      rejectRsaAuthentication: true,
     });
   });
 
@@ -147,6 +200,7 @@ describe('DeviceManagerPanel', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     const devicesCall = updateSpy.mock.calls.find((call) => call[0] === 'devices');
+    expect(updateSpy.mock.calls.some(([key]) => key === 'ssh.rejectRsaAuthentication')).toBe(false);
     expect(devicesCall).toBeDefined();
     if (!devicesCall) {
       throw new Error('Missing devices update call.');

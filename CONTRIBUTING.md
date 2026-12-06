@@ -88,6 +88,8 @@ The log session and log panel are intentionally modular: keep SSH orchestration 
 
 ### Working with SSH connections
 
+Route SSH Output through `src/sshSecurity.ts` so the Devices toolbar reflects whether the channel contains diagnostics.
+
 Apply the shared SSH policies and diagnostics in `src/sshSecurity.ts` to each device and bastion connection. The bundle adds the RFC 10042 hybrid key exchange to the pinned SSH dependency through `scripts/ssh2-bundle.mjs` and uses the Noble ML-KEM primitive. When updating the dependency or bundle, verify interoperability with an SSH server that advertises `mlkem768x25519-sha256`, along with classical fallback, the required-mode rejection path, and RSA rejection. Keep key-exchange status separate from host and user signature algorithms.
 
 * The `ssh2` client is instantiated per session in `LogSession` or `SshTerminalSession`. When adding features such as key‑based authentication, port forwarding or custom terminal settings, configure the `Client` accordingly without blocking the UI thread. Always call `client.end()` and close streams in `dispose()` to release resources.

@@ -23,6 +23,9 @@ export const hu: typeof en = {
     hu: 'Magyar',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'RSA-hitelesítés elutasítása',
+    rejectRsaAuthenticationDescription:
+      'Elutasítja az RSA-gépkulcsokat és az RSA-felhasználói kulcsokat minden eszköznél és bástyagépnél.',
     output: 'Embedded Logger SSH',
     device: 'eszköz',
     bastion: 'bástyagép',

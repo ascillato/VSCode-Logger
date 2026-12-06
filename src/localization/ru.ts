@@ -22,6 +22,9 @@ export const ru: typeof en = {
     hu: 'Венгерский',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'Отклонять аутентификацию RSA',
+    rejectRsaAuthenticationDescription:
+      'Отклоняет ключи RSA хостов и пользователей для всех устройств и бастионов.',
     output: 'Embedded Logger SSH',
     device: 'устройство',
     bastion: 'бастион',

@@ -12,7 +12,7 @@ declare module 'ssh2' {
     parseKey(data: string | Buffer, passphrase?: string | Buffer): unknown;
     generateKeyPairSync(
       keyType: string,
-      options?: { bits?: number; passphrase?: string; cipher?: string }
+      options?: { bits?: number; passphrase?: string; cipher?: string; rounds?: number }
     ): { private: string; public: string };
   };
 

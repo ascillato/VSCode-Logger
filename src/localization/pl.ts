@@ -23,6 +23,9 @@ export const pl: typeof en = {
     hu: 'Węgierski',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'Odrzucaj uwierzytelnianie RSA',
+    rejectRsaAuthenticationDescription:
+      'Odrzuca klucze RSA hostów i użytkowników dla wszystkich urządzeń i hostów pośredniczących.',
     output: 'Embedded Logger SSH',
     device: 'urządzenie',
     bastion: 'host pośredniczący',

@@ -22,6 +22,8 @@ export const zhCn: typeof en = {
     hu: '匈牙利语',
   },
   sshSecurity: {
+    rejectRsaAuthentication: '拒绝 RSA 身份验证',
+    rejectRsaAuthenticationDescription: '拒绝所有设备和跳板机的 RSA 主机密钥和 RSA 用户密钥。',
     output: 'Embedded Logger SSH',
     device: '设备',
     bastion: '跳板机',

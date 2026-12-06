@@ -22,6 +22,9 @@ export const ja: typeof en = {
     hu: 'ハンガリー語',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'RSA 認証を拒否',
+    rejectRsaAuthenticationDescription:
+      'すべてのデバイスと踏み台の RSA ホスト鍵および RSA ユーザー鍵を拒否します。',
     output: 'Embedded Logger SSH',
     device: 'デバイス',
     bastion: '踏み台',

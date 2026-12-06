@@ -3,5 +3,6 @@
   "embeddedLogger.views.devicesView.name": "设备",
   "embeddedLogger.commands.openLocalLogFile.title": "打开本地日志文件",
   "embeddedLogger.commands.editDevicesConfig.title": "编辑设备配置",
+  "embeddedLogger.commands.showSshOutput.title": "显示 SSH 输出",
   "embeddedLogger.commands.pingAllDevices.title": "Ping 已配置的设备"
 }

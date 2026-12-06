@@ -88,6 +88,8 @@ The log session and log panel are intentionally modular: keep SSH orchestration 
 
 ### Working with SSH connections
 
+* Keep the Devices toolbar's **Show SSH Output** action before the ping action and tie its visibility to the SSH diagnostics channel in `src/sshSecurity.ts`.
+
 * Apply `src/sshSecurity.ts` to every device and bastion connection. Report the negotiated key exchange and RSA authentication, and honor the user policies `embeddedLogger.ssh.requirePostQuantumKeyExchange` and `embeddedLogger.ssh.rejectRsaAuthentication`. The esbuild plugin adds the RFC 10042 hybrid exchange to the pinned SSH dependency, so verify the bundled implementation when changing the transport.
 
 * The `ssh2` client is instantiated per session in `LogSession` or `SshTerminalSession`. When adding features such as key‑based authentication, port forwarding or custom terminal settings, configure the `Client` accordingly without blocking the UI thread. Always call `client.end()` and close streams in `dispose()` to release resources.

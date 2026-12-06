@@ -23,6 +23,9 @@ export const cs: typeof en = {
     hu: 'Maďarština',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'Odmítat ověřování RSA',
+    rejectRsaAuthenticationDescription:
+      'Odmítat klíče hostitelů a uživatelů RSA pro všechna zařízení a bastiony.',
     output: 'Embedded Logger SSH',
     device: 'zařízení',
     bastion: 'bastion',

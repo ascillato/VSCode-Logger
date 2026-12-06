@@ -1,9 +1,12 @@
 import { createHash } from 'node:crypto';
 import { Client, utils, type ConnectConfig } from 'ssh2';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TextDocumentChangeEvent } from 'vscode';
 import { registerSshSecurityDiagnostics, withSshSecurity } from '../../src/sshSecurity';
 import {
+  commands,
   createExtensionContext,
+  LogLevel,
   resetWorkspaceConfiguration,
   window,
   workspace,
@@ -47,6 +50,7 @@ describe('SSH connection security', () => {
       bits: 2048,
       passphrase: 'secret',
       cipher: 'aes256-ctr',
+      rounds: 1,
     });
     expect(() =>
       withSshSecurity(new Client(), 'bastion', {
@@ -94,5 +98,54 @@ describe('SSH connection security', () => {
     } finally {
       for (const disposable of context.subscriptions) disposable.dispose();
     }
+  });
+
+  it('opens the SSH Output channel from the toolbar and tracks when it is empty', () => {
+    const context = createExtensionContext();
+    const visibility = ['setContext', 'embeddedLogger.sshOutputAvailable'];
+    registerSshSecurityDiagnostics(context);
+    try {
+      const output = vi.mocked(window.createOutputChannel).mock.results[0].value;
+      expect(commands.executeCommand).toHaveBeenLastCalledWith(...visibility, false);
+
+      const client = new Client();
+      withSshSecurity(client, 'device', options);
+      const handshake = { kex: 'mlkem768x25519-sha256', serverHostKey: 'ssh-ed25519' };
+      Object.assign(output, { logLevel: LogLevel.Warning });
+      client.emit('handshake', handshake);
+      expect(output.info).not.toHaveBeenCalled();
+      expect(commands.executeCommand).toHaveBeenLastCalledWith(...visibility, false);
+
+      Object.assign(output, { logLevel: LogLevel.Info });
+      client.emit('handshake', handshake);
+      expect(commands.executeCommand).toHaveBeenLastCalledWith(...visibility, true);
+      const reveal = vi
+        .mocked(commands.registerCommand)
+        .mock.calls.find(([command]) => command === 'embeddedLogger.showSshOutput')?.[1] as
+        (() => void) | undefined;
+      reveal?.();
+      expect(output.show).toHaveBeenCalledOnce();
+
+      const clear = vi.mocked(workspace.onDidChangeTextDocument).mock.calls[0][0];
+      const clearEvent = (name: string) =>
+        ({
+          document: {
+            uri: { scheme: 'output', path: `${context.extension.id}.${name}.log` },
+            lineCount: 1,
+            lineAt: () => ({ text: '' }),
+          },
+          contentChanges: [{ text: '' }],
+        }) as unknown as TextDocumentChangeEvent;
+      clear(clearEvent('Embedded Logger MCP'));
+      expect(commands.executeCommand).toHaveBeenLastCalledWith(...visibility, true);
+      clear(clearEvent('Embedded Logger SSH'));
+      expect(commands.executeCommand).toHaveBeenLastCalledWith(...visibility, false);
+
+      client.emit('handshake', handshake);
+      expect(commands.executeCommand).toHaveBeenLastCalledWith(...visibility, true);
+    } finally {
+      for (const disposable of context.subscriptions) disposable.dispose();
+    }
+    expect(commands.executeCommand).toHaveBeenLastCalledWith(...visibility, false);
   });
 });

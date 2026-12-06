@@ -155,6 +155,7 @@ export const workspace: typeof vscode.workspace = {
       },
     };
   }),
+  onDidChangeTextDocument: vi.fn(() => ({ dispose: () => undefined })),
   onDidSaveTextDocument: vi.fn((listener: (doc: vscode.TextDocument) => void) => {
     saveTextDocumentListeners.push(listener);
     return {
@@ -196,8 +197,17 @@ export const workspace: typeof vscode.workspace = {
     }) as unknown as vscode.TextDocument,
 } as unknown as typeof vscode.workspace;
 
+export const LogLevel = {
+  Off: 0,
+  Trace: 1,
+  Debug: 2,
+  Info: 3,
+  Warning: 4,
+  Error: 5,
+};
+
 export const window: typeof vscode.window = {
-  createOutputChannel: vi.fn(() => ({
+  createOutputChannel: vi.fn((name: string) => ({
     info: vi.fn(),
     warn: vi.fn(),
     appendLine: vi.fn(),
@@ -206,7 +216,8 @@ export const window: typeof vscode.window = {
     clear: vi.fn(),
     replace: vi.fn(),
     dispose: vi.fn(),
-    name: 'Embedded Logger MCP',
+    name,
+    logLevel: LogLevel.Info,
   })),
   showInputBox: vi.fn(() => Promise.resolve(inputBoxResponse)),
   showWarningMessage: vi.fn(
@@ -422,6 +433,7 @@ export const createExtensionContext = (): vscode.ExtensionContext => {
       update: updateMemento,
     },
     extension: {
+      id: 'Scallant.embedded-device-logger',
       packageJSON: {
         version: '1.2.3',
       },
@@ -491,6 +503,7 @@ export const resetWindowResponses = (): void => {
   (window.createTerminal as ReturnType<typeof vi.fn>).mockClear?.();
   (window.withProgress as ReturnType<typeof vi.fn>).mockClear?.();
   (workspace.onDidChangeConfiguration as ReturnType<typeof vi.fn>).mockClear?.();
+  (workspace.onDidChangeTextDocument as ReturnType<typeof vi.fn>).mockClear?.();
   (workspace.onDidSaveTextDocument as ReturnType<typeof vi.fn>).mockClear?.();
   (workspace.onDidCloseTextDocument as ReturnType<typeof vi.fn>).mockClear?.();
   (commands.registerCommand as ReturnType<typeof vi.fn>).mockClear?.();

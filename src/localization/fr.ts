@@ -23,6 +23,9 @@ export const fr: typeof en = {
     hu: 'Hongrois',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'Refuser l’authentification RSA',
+    rejectRsaAuthenticationDescription:
+      'Refuse les clés RSA d’hôte et d’utilisateur pour tous les appareils et bastions.',
     output: 'Embedded Logger SSH',
     device: 'appareil',
     bastion: 'bastion',

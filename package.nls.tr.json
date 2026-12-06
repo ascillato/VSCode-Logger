@@ -3,5 +3,6 @@
   "embeddedLogger.views.devicesView.name": "Cihazlar",
   "embeddedLogger.commands.openLocalLogFile.title": "Yerel günlük dosyasını aç",
   "embeddedLogger.commands.editDevicesConfig.title": "Cihaz yapılandırmasını düzenle",
+  "embeddedLogger.commands.showSshOutput.title": "SSH çıktısını göster",
   "embeddedLogger.commands.pingAllDevices.title": "Yapılandırılmış cihazlara ping gönder"
 }

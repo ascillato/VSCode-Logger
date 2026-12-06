@@ -22,6 +22,8 @@ export const zhTw: typeof en = {
     hu: '匈牙利文',
   },
   sshSecurity: {
+    rejectRsaAuthentication: '拒絕 RSA 身分驗證',
+    rejectRsaAuthenticationDescription: '拒絕所有裝置與跳板主機的 RSA 主機金鑰和 RSA 使用者金鑰。',
     output: 'Embedded Logger SSH',
     device: '裝置',
     bastion: '跳板主機',

@@ -3,5 +3,6 @@
   "embeddedLogger.views.devicesView.name": "Eszközök",
   "embeddedLogger.commands.openLocalLogFile.title": "Helyi naplófájl megnyitása",
   "embeddedLogger.commands.editDevicesConfig.title": "Eszközkonfiguráció szerkesztése",
+  "embeddedLogger.commands.showSshOutput.title": "SSH-kimenet megjelenítése",
   "embeddedLogger.commands.pingAllDevices.title": "Konfigurált eszközök pingelése"
 }

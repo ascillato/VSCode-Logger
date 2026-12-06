@@ -20,6 +20,9 @@ export const en = {
     hu: 'Hungarian',
   },
   sshSecurity: {
+    rejectRsaAuthentication: 'Reject RSA authentication',
+    rejectRsaAuthenticationDescription:
+      'Reject RSA host keys and RSA user keys for all devices and bastions.',
     output: 'Embedded Logger SSH',
     device: 'device',
     bastion: 'bastion',

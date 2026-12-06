@@ -616,6 +616,7 @@
       "onCommand:embeddedLogger.openSftpExplorer",
       "onCommand:embeddedLogger.openWebBrowser",
       "onCommand:embeddedLogger.openEmbeddedWebBrowser",
+      "onCommand:embeddedLogger.showSshOutput",
       "onCommand:embeddedLogger.pingAllDevices",
       "onCommand:embeddedLogger.mcp.enable",
       "onCommand:embeddedLogger.mcp.disable",
@@ -658,6 +659,12 @@
         "title": "Open Embedded Web Browser"
       },
       {
+        "command": "embeddedLogger.showSshOutput",
+        "title": "%embeddedLogger.commands.showSshOutput.title%",
+        "shortTitle": "%embeddedLogger.commands.showSshOutput.title%",
+        "icon": "$(output)"
+      },
+      {
         "command": "embeddedLogger.pingAllDevices",
         "title": "%embeddedLogger.commands.pingAllDevices.title%",
         "shortTitle": "%embeddedLogger.commands.pingAllDevices.title%",
@@ -690,7 +697,18 @@
       }
     ],
     "menus": {
+      "commandPalette": [
+        {
+          "command": "embeddedLogger.showSshOutput",
+          "when": "embeddedLogger.sshOutputAvailable"
+        }
+      ],
       "view/title": [
+        {
+          "command": "embeddedLogger.showSshOutput",
+          "when": "view == embeddedLogger.devicesView && embeddedLogger.sshOutputAvailable",
+          "group": "navigation@-1"
+        },
         {
           "command": "embeddedLogger.pingAllDevices",
           "when": "view == embeddedLogger.devicesView && embeddedLogger.devicePingEnabled",

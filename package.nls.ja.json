@@ -3,5 +3,6 @@
   "embeddedLogger.views.devicesView.name": "デバイス",
   "embeddedLogger.commands.openLocalLogFile.title": "ローカル ログ ファイルを開く",
   "embeddedLogger.commands.editDevicesConfig.title": "デバイス構成を編集",
+  "embeddedLogger.commands.showSshOutput.title": "SSH 出力を表示",
   "embeddedLogger.commands.pingAllDevices.title": "構成済みデバイスに ping"
 }
