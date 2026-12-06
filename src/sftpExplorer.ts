@@ -249,7 +249,11 @@ type FileStat = {
   gid?: number;
 };
 
+type TransferPath = { location: 'remote' | 'local'; path: string };
+type CopyEntryInfo = { isDirectory: boolean; mode?: number };
+
 const execFileAsync = promisify(execFile);
+const SFTP_NO_SUCH_FILE = 2;
 
 interface SftpFileEntry {
   filename: string;
@@ -261,6 +265,7 @@ interface SftpClient {
   readdir(path: string, callback: (err: Error | undefined, list?: SftpFileEntry[]) => void): void;
   realpath(path: string, callback: (err: Error | undefined, absPath?: string) => void): void;
   stat(path: string, callback: (err: Error | undefined, stats?: FileStat) => void): void;
+  lstat(path: string, callback: (err: Error | undefined, stats?: FileStat) => void): void;
   unlink(path: string, callback: (err?: Error) => void): void;
   rename(src: string, dest: string, callback: (err?: Error) => void): void;
   fastGet(src: string, dest: string, callback: (err?: Error) => void): void;
@@ -1375,45 +1380,31 @@ export class SftpExplorerPanel {
         ? path.posix.join(parent, duplicateName)
         : path.join(parent, duplicateName);
 
-    if (stats.isDirectory()) {
-      if (location === 'remote') {
-        await this.copyRemoteDirectory(normalizedTarget, destination, stats.mode);
-      } else {
-        await this.copyLocalDirectory(normalizedTarget, destination, stats.mode);
-      }
-      return parent;
-    }
-
-    if (location === 'remote') {
-      await this.copyRemoteFile(normalizedTarget, destination, stats.mode);
-      return parent;
-    }
-
-    await fs.copyFile(normalizedTarget, destination);
-    await this.applyMode('local', destination, stats.mode);
+    await this.copyPath(
+      { location, path: normalizedTarget },
+      { location, path: destination },
+      { isDirectory: stats.isDirectory(), mode: stats.mode }
+    );
     return parent;
   }
 
   private async confirmOverwrite(
     location: 'remote' | 'local',
-    destinationPath: string
+    destinationPath: string,
+    isDirectory: boolean
   ): Promise<boolean> {
     const baseName =
       location === 'remote' ? path.posix.basename(destinationPath) : path.basename(destinationPath);
     const locationLabel = location === 'remote' ? 'remote' : 'local';
-    const result = await vscode.window.showWarningMessage(
-      `A file named "${baseName}" already exists in the ${locationLabel} destination. Overwrite it?`,
-      { modal: true },
-      'Overwrite'
-    );
+    const message = isDirectory
+      ? `A folder named "${baseName}" already exists in the ${locationLabel} destination. Merge the folders and overwrite matching files?`
+      : `A file named "${baseName}" already exists in the ${locationLabel} destination. Overwrite it?`;
+    const result = await vscode.window.showWarningMessage(message, { modal: true }, 'Overwrite');
 
     return result === 'Overwrite';
   }
 
-  private async copyEntry(
-    from: { location: 'remote' | 'local'; path: string },
-    toDirectory: { location: 'remote' | 'local'; path: string }
-  ): Promise<string> {
+  private async copyEntry(from: TransferPath, toDirectory: TransferPath): Promise<string> {
     const normalizedSource = this.normalizePath(from.location, from.path);
     const normalizedTargetDir = this.normalizePath(toDirectory.location, toDirectory.path);
     const sourceStats = await this.getEntryStats(from.location, normalizedSource);
@@ -1421,58 +1412,29 @@ export class SftpExplorerPanel {
 
     await this.assertDirectory(toDirectory.location, normalizedTargetDir);
 
-    const destinationName = path.basename(normalizedSource);
-    const destinationPath =
-      toDirectory.location === 'remote'
-        ? path.posix.join(this.normalizePath('remote', normalizedTargetDir), destinationName)
-        : path.join(this.normalizePath('local', normalizedTargetDir), destinationName);
-
-    const exists = await this.pathExists(toDirectory.location, destinationPath);
-    if (exists) {
-      const destinationStats = await this.getEntryStats(toDirectory.location, destinationPath);
-      if (isDirectory || destinationStats.isDirectory()) {
-        throw new Error('An entry with the same name already exists in the destination.');
-      }
-
-      const confirmed = await this.confirmOverwrite(toDirectory.location, destinationPath);
-      if (!confirmed) {
-        return normalizedTargetDir;
-      }
+    const sourcePaths = from.location === 'remote' ? path.posix : path;
+    const destinationPaths = toDirectory.location === 'remote' ? path.posix : path;
+    const destinationName = sourcePaths.basename(normalizedSource);
+    if (!destinationName || destinationPaths.basename(destinationName) !== destinationName) {
+      throw new Error(`Cannot copy an entry with an invalid name: ${normalizedSource}`);
     }
-
-    if (from.location === 'remote' && toDirectory.location === 'remote') {
-      if (isDirectory) {
-        await this.copyRemoteDirectory(normalizedSource, destinationPath, sourceStats.mode);
-      } else {
-        await this.copyRemoteFile(normalizedSource, destinationPath, sourceStats.mode);
-      }
+    const source = { location: from.location, path: normalizedSource };
+    const destination = {
+      location: toDirectory.location,
+      path: destinationPaths.join(normalizedTargetDir, destinationName),
+    };
+    if (from.location === toDirectory.location) {
+      await this.assertSeparateCopyPaths(source, normalizedTargetDir, destinationName, isDirectory);
+    }
+    const exists = await this.checkCopyDestination(destination, isDirectory);
+    if (
+      exists &&
+      !(await this.confirmOverwrite(destination.location, destination.path, isDirectory))
+    ) {
       return normalizedTargetDir;
     }
 
-    if (from.location === 'remote' && toDirectory.location === 'local') {
-      if (isDirectory) {
-        await this.downloadDirectory(normalizedSource, destinationPath, sourceStats.mode);
-      } else {
-        await this.downloadFile(normalizedSource, destinationPath, sourceStats.mode);
-      }
-      return normalizedTargetDir;
-    }
-
-    if (from.location === 'local' && toDirectory.location === 'remote') {
-      if (isDirectory) {
-        await this.uploadDirectory(normalizedSource, destinationPath, sourceStats.mode);
-      } else {
-        await this.uploadFile(normalizedSource, destinationPath, sourceStats.mode);
-      }
-      return normalizedTargetDir;
-    }
-
-    if (isDirectory) {
-      await this.copyLocalDirectory(normalizedSource, destinationPath, sourceStats.mode);
-    } else {
-      await fs.copyFile(normalizedSource, destinationPath);
-      await this.applyMode('local', destinationPath, sourceStats.mode);
-    }
+    await this.copyPath(source, destination, { isDirectory, mode: sourceStats.mode }, exists);
     return normalizedTargetDir;
   }
 
@@ -1690,25 +1652,37 @@ export class SftpExplorerPanel {
       return this.remoteHome;
     }
 
+    this.remoteHome = await this.resolveRemotePath('.');
+    return this.remoteHome;
+  }
+
+  private async resolveRemotePath(targetPath: string): Promise<string> {
     const sftp = await this.ensureSftp();
-    this.remoteHome = await new Promise<string>((resolve, reject) => {
-      sftp.realpath('.', (err: Error | undefined, absPath?: string) => {
+    return new Promise<string>((resolve, reject) => {
+      sftp.realpath(targetPath, (err: Error | undefined, absPath?: string) => {
         if (err || !absPath) {
-          reject(err ?? new Error('Unable to resolve remote home directory.'));
+          const message =
+            targetPath === '.'
+              ? 'Unable to resolve remote home directory.'
+              : `Unable to resolve remote path: ${targetPath}`;
+          reject(err ?? new Error(message));
         } else {
           resolve(absPath);
         }
       });
     });
-
-    return this.remoteHome;
   }
 
-  private async getEntryStats(location: 'remote' | 'local', targetPath: string): Promise<FileStat> {
+  private async getEntryStats(
+    location: 'remote' | 'local',
+    targetPath: string,
+    followLinks = true
+  ): Promise<FileStat> {
     if (location === 'remote') {
       const sftp = await this.ensureSftp();
       const stats = await new Promise<FileStat>((resolve, reject) => {
-        sftp.stat(targetPath, (err: Error | undefined, attr?: FileStat) => {
+        const readStats = followLinks ? sftp.stat.bind(sftp) : sftp.lstat.bind(sftp);
+        readStats(targetPath, (err: Error | undefined, attr?: FileStat) => {
           if (err || !attr) {
             reject(err ?? new Error('Unable to read remote file information.'));
             return;
@@ -1719,7 +1693,7 @@ export class SftpExplorerPanel {
       return stats;
     }
 
-    return fs.stat(targetPath);
+    return followLinks ? fs.stat(targetPath) : fs.lstat(targetPath);
   }
 
   private async getPermissionsInfo(
@@ -2115,6 +2089,11 @@ export class SftpExplorerPanel {
       throw new Error('An entry with that name already exists.');
     }
 
+    await this.makeDirectory(location, destination);
+    return normalizedDir;
+  }
+
+  private async makeDirectory(location: 'remote' | 'local', destination: string): Promise<void> {
     if (location === 'remote') {
       const sftp = await this.ensureSftp();
       await new Promise<void>((resolve, reject) => {
@@ -2126,11 +2105,10 @@ export class SftpExplorerPanel {
           resolve();
         });
       });
-      return normalizedDir;
+      return;
     }
 
     await fs.mkdir(destination);
-    return normalizedDir;
   }
 
   private async createFile(
@@ -2239,137 +2217,140 @@ export class SftpExplorerPanel {
     await this.applyMode('remote', destination, mode);
   }
 
-  private async copyRemoteDirectory(
-    source: string,
-    destination: string,
-    mode?: number
+  private async assertSeparateCopyPaths(
+    source: TransferPath,
+    targetDirectory: string,
+    destinationName: string,
+    isDirectory: boolean
   ): Promise<void> {
-    const sftp = await this.ensureSftp();
-    await new Promise<void>((resolve, reject) => {
-      sftp.mkdir(destination, (err?: Error) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve();
-      });
-    });
+    const paths = source.location === 'remote' ? path.posix : path;
+    const [resolvedSource, resolvedDirectory] = await Promise.all(
+      [source.path, targetDirectory].map((targetPath) =>
+        source.location === 'remote' ? this.resolveRemotePath(targetPath) : fs.realpath(targetPath)
+      )
+    );
+    const resolvedDestination = paths.join(resolvedDirectory, destinationName);
+    const relative = paths.relative(resolvedSource, resolvedDestination);
+    const reverse = paths.relative(resolvedDestination, resolvedSource);
+    const isDescendant = (relativePath: string): boolean =>
+      !paths.isAbsolute(relativePath) &&
+      relativePath !== '..' &&
+      !relativePath.startsWith(`..${paths.sep}`);
 
-    await this.applyMode('remote', destination, mode);
-
-    const entries = await new Promise<SftpFileEntry[]>((resolve, reject) => {
-      sftp.readdir(source, (err: Error | undefined, items?: SftpFileEntry[]) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve(items || []);
-      });
-    });
-
-    for (const entry of entries) {
-      if (entry.filename === '.' || entry.filename === '..') {
-        continue;
-      }
-      const childSource = path.posix.join(source, entry.filename);
-      const childDestination = path.posix.join(destination, entry.filename);
-      if (entry.attrs.isDirectory()) {
-        await this.copyRemoteDirectory(childSource, childDestination, entry.attrs.mode);
-      } else {
-        await this.copyRemoteFile(childSource, childDestination, entry.attrs.mode);
-      }
+    if (!relative || (isDirectory && (isDescendant(relative) || isDescendant(reverse)))) {
+      throw new Error('Cannot copy an entry onto itself or between overlapping folders.');
     }
   }
 
-  private async copyLocalDirectory(
-    source: string,
-    destination: string,
-    mode?: number
-  ): Promise<void> {
-    await fs.mkdir(destination);
-    await this.applyMode('local', destination, mode);
-    const entries = await fs.readdir(source, { withFileTypes: true });
+  private async checkCopyDestination(
+    destination: TransferPath,
+    isDirectory: boolean
+  ): Promise<boolean> {
+    // Inspect the entry itself so a merge cannot write through a symbolic link at the destination.
+    const stats = await this.getEntryStats(destination.location, destination.path, false).catch(
+      (err: { code?: number | string }) => {
+        const missingCode = destination.location === 'remote' ? SFTP_NO_SUCH_FILE : 'ENOENT';
+        if (err?.code === missingCode) {
+          return undefined;
+        }
+        throw err;
+      }
+    );
+    if (!stats) {
+      return false;
+    }
+    if (isDirectory ? !stats.isDirectory() : !stats.isFile()) {
+      throw new Error(
+        `An incompatible entry already exists at the destination: ${destination.path}`
+      );
+    }
+    return true;
+  }
 
-    for (const entry of entries) {
-      if (entry.name === '.' || entry.name === '..') {
+  private async copyPath(
+    source: TransferPath,
+    destination: TransferPath,
+    entry: CopyEntryInfo,
+    overwrite = false
+  ): Promise<void> {
+    const destinationExists =
+      overwrite && (await this.checkCopyDestination(destination, entry.isDirectory));
+    if (!entry.isDirectory) {
+      await this.copyFile(source, destination, entry.mode);
+      return;
+    }
+
+    if (!destinationExists) {
+      await this.makeDirectory(destination.location, destination.path);
+      await this.applyMode(destination.location, destination.path, entry.mode);
+    }
+
+    const sourcePaths = source.location === 'remote' ? path.posix : path;
+    const destinationPaths = destination.location === 'remote' ? path.posix : path;
+    for (const { name, isDirectory, mode } of await this.readCopyDirectory(source)) {
+      if (name === '.' || name === '..') {
         continue;
       }
-      const childSource = path.join(source, entry.name);
-      const childDestination = path.join(destination, entry.name);
-      const childStats = await fs.stat(childSource);
-      if (entry.isDirectory()) {
-        await this.copyLocalDirectory(childSource, childDestination, childStats.mode);
-      } else {
-        await fs.copyFile(childSource, childDestination);
-        await this.applyMode('local', childDestination, childStats.mode);
+      if (destinationPaths.basename(name) !== name || sourcePaths.basename(name) !== name) {
+        throw new Error(`Cannot copy an entry with an invalid name: ${name}`);
       }
+      const childSource = { location: source.location, path: sourcePaths.join(source.path, name) };
+      const childDestination = {
+        location: destination.location,
+        path: destinationPaths.join(destination.path, name),
+      };
+      const childMode = source.location === 'local' ? (await fs.stat(childSource.path)).mode : mode;
+      await this.copyPath(
+        childSource,
+        childDestination,
+        { isDirectory, mode: childMode },
+        destinationExists
+      );
     }
   }
 
-  private async downloadDirectory(
-    remoteSource: string,
-    localDestination: string,
-    mode?: number
-  ): Promise<void> {
-    const sftp = await this.ensureSftp();
-    await fs.mkdir(localDestination);
-    await this.applyMode('local', localDestination, mode);
-
-    const entries = await new Promise<SftpFileEntry[]>((resolve, reject) => {
-      sftp.readdir(remoteSource, (err: Error | undefined, items?: SftpFileEntry[]) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve(items || []);
+  private async readCopyDirectory(
+    source: TransferPath
+  ): Promise<Array<{ name: string } & CopyEntryInfo>> {
+    if (source.location === 'remote') {
+      const sftp = await this.ensureSftp();
+      return new Promise((resolve, reject) => {
+        sftp.readdir(source.path, (err, items) => {
+          if (err) {
+            reject(err);
+            return;
+          }
+          resolve(
+            (items ?? []).map((entry) => ({
+              name: entry.filename,
+              isDirectory: entry.attrs.isDirectory(),
+              mode: entry.attrs.mode,
+            }))
+          );
+        });
       });
-    });
-
-    for (const entry of entries) {
-      if (entry.filename === '.' || entry.filename === '..') {
-        continue;
-      }
-      const childSource = path.posix.join(remoteSource, entry.filename);
-      const childDestination = path.join(localDestination, entry.filename);
-      if (entry.attrs.isDirectory()) {
-        await this.downloadDirectory(childSource, childDestination, entry.attrs.mode);
-      } else {
-        await this.downloadFile(childSource, childDestination, entry.attrs.mode);
-      }
     }
+
+    const entries = await fs.readdir(source.path, { withFileTypes: true });
+    return entries.map((entry) => ({ name: entry.name, isDirectory: entry.isDirectory() }));
   }
 
-  private async uploadDirectory(
-    localSource: string,
-    remoteDestination: string,
+  private async copyFile(
+    source: TransferPath,
+    destination: TransferPath,
     mode?: number
   ): Promise<void> {
-    const sftp = await this.ensureSftp();
-    await new Promise<void>((resolve, reject) => {
-      sftp.mkdir(remoteDestination, (err?: Error) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve();
-      });
-    });
-
-    await this.applyMode('remote', remoteDestination, mode);
-
-    const entries = await fs.readdir(localSource, { withFileTypes: true });
-    for (const entry of entries) {
-      if (entry.name === '.' || entry.name === '..') {
-        continue;
-      }
-      const childSource = path.join(localSource, entry.name);
-      const childDestination = path.posix.join(remoteDestination, entry.name);
-      const childStats = await fs.stat(childSource);
-      if (entry.isDirectory()) {
-        await this.uploadDirectory(childSource, childDestination, childStats.mode);
+    if (source.location === 'remote') {
+      if (destination.location === 'remote') {
+        await this.copyRemoteFile(source.path, destination.path, mode);
       } else {
-        await this.uploadFile(childSource, childDestination, childStats.mode);
+        await this.downloadFile(source.path, destination.path, mode);
       }
+    } else if (destination.location === 'remote') {
+      await this.uploadFile(source.path, destination.path, mode);
+    } else {
+      await fs.copyFile(source.path, destination.path);
+      await this.applyMode('local', destination.path, mode);
     }
   }
 

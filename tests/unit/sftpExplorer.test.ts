@@ -207,13 +207,18 @@ class MemorySftp {
     callback(undefined, entries);
   }
 
-  realpath(_pathValue: string, callback: (err: Error | undefined, absPath?: string) => void): void {
-    callback(undefined, '/');
+  realpath(pathValue: string, callback: (err: Error | undefined, absPath?: string) => void): void {
+    callback(undefined, pathValue === '.' ? '/' : this.normalize(pathValue));
   }
 
   stat(targetPath: string, callback: (err: Error | undefined, stats?: Stats) => void): void {
     const node = this.nodes.get(this.normalize(targetPath));
-    callback(node ? undefined : new Error('missing'), node ? createRemoteStat(node) : undefined);
+    const error = node ? undefined : Object.assign(new Error('missing'), { code: 2 });
+    callback(error, node ? createRemoteStat(node) : undefined);
+  }
+
+  lstat(targetPath: string, callback: (err: Error | undefined, stats?: Stats) => void): void {
+    this.stat(targetPath, callback);
   }
 
   unlink(targetPath: string, callback: (err?: Error) => void): void {
@@ -241,7 +246,12 @@ class MemorySftp {
   }
 
   mkdir(dirPath: string, callback: (err?: Error) => void): void {
-    this.nodes.set(this.normalize(dirPath), { type: 'directory', mode: 0o755 });
+    const directory = this.normalize(dirPath);
+    if (this.nodes.has(directory)) {
+      callback(new Error('Directory already exists'));
+      return;
+    }
+    this.nodes.set(directory, { type: 'directory', mode: 0o755 });
     callback();
   }
 
@@ -2307,7 +2317,7 @@ describe('SftpExplorerPanel', () => {
       await fs.mkdir(sourceDir);
       await fs.mkdir(targetDir);
       await fs.mkdir(targetSubdir);
-      await fs.mkdir(path.join(targetDir, 'source'));
+      await fs.writeFile(path.join(targetDir, 'source'), 'conflicting file');
       await fs.writeFile(sourceFile, 'source');
       await fs.writeFile(targetFile, 'target');
       await fs.writeFile(noOwnerStatsFile, 'x');
@@ -2333,7 +2343,7 @@ describe('SftpExplorerPanel', () => {
           { location: 'local', path: sourceDir },
           { location: 'local', path: targetDir }
         )
-      ).rejects.toThrow('An entry with the same name already exists in the destination.');
+      ).rejects.toThrow('An incompatible entry already exists at the destination:');
       await expect(
         explorer.copyEntry(
           { location: 'local', path: sourceFile },
@@ -2634,10 +2644,10 @@ describe('SftpExplorerPanel', () => {
         bastionAuth?: { password: string },
         expectedBastionFingerprint?: { display: string; hex: string }
       ) => Promise<MemorySftp>;
-      downloadDirectory: (
-        remoteSource: string,
-        localDestination: string,
-        mode?: number
+      copyPath: (
+        from: { location: 'remote'; path: string },
+        destination: { location: 'local'; path: string },
+        entry: { isDirectory: boolean; mode: number }
       ) => Promise<void>;
       downloadFile: ReturnType<typeof vi.fn>;
       applyMode: ReturnType<typeof vi.fn>;
@@ -2686,7 +2696,11 @@ describe('SftpExplorerPanel', () => {
     explorer.applyMode = vi.fn(async () => undefined);
 
     try {
-      await explorer.downloadDirectory('/remote', path.join(tempDir, 'downloaded'), 0o755);
+      await explorer.copyPath(
+        { location: 'remote', path: '/remote' },
+        { location: 'local', path: path.join(tempDir, 'downloaded') },
+        { isDirectory: true, mode: 0o755 }
+      );
       expect(explorer.downloadFile).toHaveBeenCalledTimes(1);
       expect(explorer.downloadFile).toHaveBeenCalledWith(
         '/remote/plain.txt',
@@ -2884,7 +2898,13 @@ describe('SftpExplorerPanel', () => {
           { location: 'local', path: path.join(root, 'folder') },
           { location: 'local', path: root }
         )
-      ).rejects.toThrow('An entry with the same name already exists in the destination.');
+      ).rejects.toThrow('Cannot copy an entry onto itself or between overlapping folders.');
+      await expect(
+        internals.copyEntry(
+          { location: 'local', path: path.join(root, 'folder') },
+          { location: 'local', path: path.join(root, 'folder') }
+        )
+      ).rejects.toThrow('Cannot copy an entry onto itself or between overlapping folders.');
       await expect(
         internals.copyEntry(
           { location: 'local', path: path.join(root, 'renamed.txt') },
@@ -2964,7 +2984,7 @@ describe('SftpExplorerPanel', () => {
     );
     await expect(
       internals.copyEntry({ location: 'remote', path: '/alpha' }, { location: 'remote', path: '/' })
-    ).rejects.toThrow('An entry with the same name already exists in the destination.');
+    ).rejects.toThrow('Cannot copy an entry onto itself or between overlapping folders.');
     await expect(internals.copyEntries([], { location: 'remote', path: '/' })).resolves.toBe('/');
     await expect(internals.deleteEntries('remote', [])).resolves.toBe('/');
 
@@ -3081,99 +3101,77 @@ describe('SftpExplorerPanel', () => {
     panel.dispose();
   });
 
-  it('covers transfer branch combinations and overwrite decisions with stubbed operations', async () => {
+  it.each([
+    ['local', 'local'],
+    ['local', 'remote'],
+    ['remote', 'local'],
+    ['remote', 'remote'],
+  ] as const)('confirms and merges existing folders for %s to %s copies', async (from, to) => {
     const panel = createExplorer();
-    const explorer = panel as unknown as {
-      copyEntry: SftpExplorerInternals['copyEntry'];
-      getEntryStats: ReturnType<typeof vi.fn>;
-      assertDirectory: ReturnType<typeof vi.fn>;
-      pathExists: ReturnType<typeof vi.fn>;
-      confirmOverwrite: ReturnType<typeof vi.fn>;
-      copyRemoteDirectory: ReturnType<typeof vi.fn>;
-      copyRemoteFile: ReturnType<typeof vi.fn>;
-      downloadDirectory: ReturnType<typeof vi.fn>;
-      downloadFile: ReturnType<typeof vi.fn>;
-      uploadDirectory: ReturnType<typeof vi.fn>;
-      uploadFile: ReturnType<typeof vi.fn>;
-      copyLocalDirectory: ReturnType<typeof vi.fn>;
-      applyMode: ReturnType<typeof vi.fn>;
-    };
-    const statFor = (targetPath: string) => ({
-      isDirectory: () => targetPath.includes('dir'),
-      isFile: () => !targetPath.includes('dir'),
-      size: 1,
-      mode: 0o755,
-      mtimeMs: 1,
-    });
-
-    explorer.getEntryStats = vi.fn(async (_location: 'remote' | 'local', targetPath: string) =>
-      statFor(targetPath)
-    );
-    explorer.assertDirectory = vi.fn(async () => undefined);
-    explorer.pathExists = vi.fn(async () => false);
-    explorer.confirmOverwrite = vi.fn(async () => true);
-    explorer.copyRemoteDirectory = vi.fn(async () => undefined);
-    explorer.copyRemoteFile = vi.fn(async () => undefined);
-    explorer.downloadDirectory = vi.fn(async () => undefined);
-    explorer.downloadFile = vi.fn(async () => undefined);
-    explorer.uploadDirectory = vi.fn(async () => undefined);
-    explorer.uploadFile = vi.fn(async () => undefined);
-    explorer.copyLocalDirectory = vi.fn(async () => undefined);
-    explorer.applyMode = vi.fn(async () => undefined);
-
-    await explorer.copyEntry(
-      { location: 'remote', path: '/source-dir' },
-      { location: 'remote', path: '/dest' }
-    );
-    await explorer.copyEntry(
-      { location: 'remote', path: '/source.txt' },
-      { location: 'remote', path: '/dest' }
-    );
-    await explorer.copyEntry(
-      { location: 'remote', path: '/source-dir' },
-      { location: 'local', path: '/tmp' }
-    );
-    await explorer.copyEntry(
-      { location: 'remote', path: '/source.txt' },
-      { location: 'local', path: '/tmp' }
-    );
-    await explorer.copyEntry(
-      { location: 'local', path: '/tmp/source-dir' },
-      { location: 'remote', path: '/dest' }
-    );
-    await explorer.copyEntry(
-      { location: 'local', path: '/tmp/source.txt' },
-      { location: 'remote', path: '/dest' }
-    );
-    await explorer.copyEntry(
-      { location: 'local', path: '/tmp/source-dir' },
-      { location: 'local', path: '/tmp/dest' }
-    );
-
-    expect(explorer.copyRemoteDirectory).toHaveBeenCalled();
-    expect(explorer.copyRemoteFile).toHaveBeenCalled();
-    expect(explorer.downloadDirectory).toHaveBeenCalled();
-    expect(explorer.downloadFile).toHaveBeenCalled();
-    expect(explorer.uploadDirectory).toHaveBeenCalled();
-    expect(explorer.uploadFile).toHaveBeenCalled();
-    expect(explorer.copyLocalDirectory).toHaveBeenCalled();
-
-    explorer.pathExists = vi.fn(async () => true);
-    explorer.getEntryStats = vi.fn(async (_location: 'remote' | 'local', targetPath: string) => ({
-      ...statFor(targetPath),
-      isDirectory: () => false,
-      isFile: () => true,
-    }));
-    explorer.confirmOverwrite = vi.fn(async () => false);
-    await expect(
+    const explorer = getInternals(panel);
+    const sftp = new MemorySftp();
+    explorer.sftp = sftp;
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sftp-folder-overwrite-'));
+    const localSource = path.join(tempDir, 'alpha');
+    const localTarget = path.join(tempDir, 'target');
+    const localDestination = path.join(localTarget, 'alpha');
+    const remoteTarget = '/target';
+    const remoteDestination = '/target/alpha';
+    const copy = () =>
       explorer.copyEntry(
-        { location: 'remote', path: '/source.txt' },
-        { location: 'remote', path: '/dest' }
-      )
-    ).resolves.toBe('/dest');
-    expect(explorer.confirmOverwrite).toHaveBeenCalled();
+        { location: from, path: from === 'local' ? localSource : '/alpha' },
+        { location: to, path: to === 'local' ? localTarget : remoteTarget }
+      );
+    const readDestination = (name: string) =>
+      to === 'local'
+        ? fs.readFile(path.join(localDestination, name), 'utf8')
+        : Promise.resolve(sftp.nodes.get(pathPosix.join(remoteDestination, name))?.content);
 
-    panel.dispose();
+    try {
+      await fs.mkdir(path.join(localSource, 'nested'), { recursive: true });
+      await fs.mkdir(path.join(localDestination, 'nested'), { recursive: true });
+      await fs.mkdir(path.join(localSource, 'new'), { recursive: true });
+      await fs.writeFile(path.join(localSource, 'nested', 'match.txt'), 'new contents');
+      await fs.writeFile(path.join(localSource, 'new', 'added.txt'), 'added contents');
+      await fs.writeFile(path.join(localDestination, 'nested', 'match.txt'), 'old contents');
+      await fs.writeFile(path.join(localDestination, 'nested', 'keep.txt'), 'keep contents');
+
+      for (const directory of [
+        '/alpha/nested',
+        '/alpha/new',
+        remoteTarget,
+        remoteDestination,
+        '/target/alpha/nested',
+      ]) {
+        sftp.nodes.set(directory, { type: 'directory', mode: 0o755 });
+      }
+      for (const [filePath, content] of [
+        ['/alpha/nested/match.txt', 'new contents'],
+        ['/alpha/new/added.txt', 'added contents'],
+        ['/target/alpha/nested/match.txt', 'old contents'],
+        ['/target/alpha/nested/keep.txt', 'keep contents'],
+      ]) {
+        sftp.nodes.set(filePath, { type: 'file', content, mode: 0o644 });
+      }
+
+      await expect(copy()).resolves.toBe(to === 'local' ? localTarget : remoteTarget);
+      expect(window.showWarningMessage).toHaveBeenCalledWith(
+        `A folder named "alpha" already exists in the ${to} destination. Merge the folders and overwrite matching files?`,
+        { modal: true },
+        'Overwrite'
+      );
+      await expect(readDestination('nested/match.txt')).resolves.toBe('old contents');
+
+      setWarningMessageResponse('Overwrite');
+      await expect(copy()).resolves.toBe(to === 'local' ? localTarget : remoteTarget);
+      await expect(readDestination('nested/match.txt')).resolves.toBe('new contents');
+      await expect(readDestination('nested/keep.txt')).resolves.toBe('keep contents');
+      await expect(readDestination('new/added.txt')).resolves.toBe('added contents');
+      expect(window.showWarningMessage).toHaveBeenCalledTimes(2);
+    } finally {
+      panel.dispose();
+      await fs.rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it('covers authentication, private-key, and connection validation helper branches', async () => {

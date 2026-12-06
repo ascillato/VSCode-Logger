@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - None.
 
 ### Fixed
+- Prompt before merging same-named folders during SFTP copies. Confirming overwrites matching files and preserves destination-only files.
 - Skip SSH credential prompts for private keys on devices and bastion hosts.
 - Restore API documentation generation with a scoped TypeDoc compatibility fix while retaining the minimatch security override.
 - Fail documentation builds when TypeDoc fails or produces no API index, including when stale output exists after a failed run.
