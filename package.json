@@ -709,7 +709,7 @@
     "bundle:watch": "node ./scripts/esbuild.mjs --watch",
     "compile": "npm run typecheck && npm run bundle",
     "compile:production": "npm run typecheck && npm run bundle -- --production",
-    "package:vsix": "npm exec --yes --loglevel=error --package @vscode/vsce@4.1.0 -- vsce package",
+    "package:vsix": "npm exec --yes --loglevel=error --package @vscode/vsce@4.1.1 -- vsce package",
     "watch": "npm run bundle:watch",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Updated dependencies to the latest compatible releases.
+- Updated the VSCE packaging tool to 4.1.1 for local builds and the release workflow.
 
 ### Deprecated
 - None.
