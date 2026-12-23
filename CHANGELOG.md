@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ----------------------------------------
 
-## [1.11.1] - UNRELEASED [DEP-UPDT-14]
+## [1.11.1] - 2026-12-22 [DEP-UPDT-14]
 
 ### Added
 - None.
