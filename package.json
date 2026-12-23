@@ -3,7 +3,7 @@
   "displayName": "Embedded Device Logger",
   "description": "Stream and filter embedded Linux device logs over SSH inside VS Code.",
   "icon": "media/icon.png",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "publisher": "Scallant",
   "author": "A. Scillato",
   "engines": {
@@ -791,6 +791,7 @@
   "overrides": {
     "diff": "^8.0.3",
     "glob": "^14.0.7",
+    "hono": ">=4.13.26",
     "markdown-it": ">=14.3.1",
     "minimatch": "$minimatch",
     "serialize-javascript": "^7.1.4"

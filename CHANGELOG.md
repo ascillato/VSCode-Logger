@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ----------------------------------------
 
+## [1.11.1] - UNRELEASED [DEP-UPDT-14]
+
+### Added
+- None.
+
+### Changed
+- None.
+
+### Deprecated
+- None.
+
+### Removed
+- None.
+
+### Fixed
+- None.
+
+### Security
+- Require Hono 4.13.26 or later for the MCP SDK.
+
+----------------------------------------
+
 ## [1.11.0] - 2026-12-06 [POST-QUANTUM-SUPPORT]
 
 ### Added
