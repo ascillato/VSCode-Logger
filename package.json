@@ -782,7 +782,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@noble/post-quantum": "0.8.0",
+    "@noble/post-quantum": "0.8.1",
     "@oqs/liboqs-js": "0.15.1",
     "minimatch": ">=11.0.8",
     "ssh2": "1.17.0",
