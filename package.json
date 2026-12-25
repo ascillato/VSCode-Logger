@@ -785,7 +785,7 @@
     "@noble/post-quantum": "0.8.1",
     "@oqs/liboqs-js": "0.15.1",
     "minimatch": ">=11.0.8",
-    "ssh2": "1.17.0",
+    "ssh2": "2.0.0",
     "zod": "^4.6.7"
   },
   "overrides": {
