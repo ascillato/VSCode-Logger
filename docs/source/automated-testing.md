@@ -135,7 +135,7 @@ When improving branch coverage, start with the text report from `npm run test:co
 
 The CI workflow is defined in [.github/workflows/deploy.yml](../../.github/workflows/deploy.yml).
 
-On non-draft pull requests, pushes to `main`, tags, and manual dispatches, CI currently runs:
+On non-draft pull requests, pushes to `main`, tags, and manual dispatches with an empty `marketplace_tag`, CI currently runs:
 
 1. `npm run lint`
 2. `npm run format:check`

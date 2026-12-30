@@ -34,9 +34,29 @@ Use Node.js `26.9.0` or greater. The repository's `.nvmrc` pins this version for
   make install
   ```
 
-The repository uses `@vscode/vsce` `4.1.0` through `npm exec`, so packaging does not depend on any globally installed `vsce` executable. Packaging and publishing automatically run `npm run compile:production` through the `vscode:prepublish` hook. Production minification preserves function and class names used by runtime dependencies.
+The repository pins `@vscode/vsce` in the `package:vsix` script. Packaging runs `npm run compile:production` through the `vscode:prepublish` hook. Production minification preserves function and class names used by runtime dependencies.
 
 Source maps are generated locally for debugging, but `.vscodeignore` excludes them and `docs/images/**` from the VSIX to reduce download size. README screenshots use GitHub URLs, so they remain available on the Marketplace.
+
+## Marketplace publishing
+
+The [CI workflow](https://github.com/ascillato/VSCode-Logger/actions/workflows/deploy.yml) uses [Marketplace Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publish-with-github-actions-and-trusted-publishing). GitHub supplies a short-lived OpenID Connect (OIDC) token to the publishing job. No personal access token is needed.
+
+In [Manage Publishers](https://marketplace.visualstudio.com/manage), open **Scallant → Trusted Publishing → Create** and configure the policy once.
+
+| Field | Value |
+| --- | --- |
+| Policy name | Embedded Device Logger releases |
+| Repository owner | `ascillato` |
+| Repository | `VSCode-Logger` |
+| Workflow | `deploy.yml` |
+| Environment | `marketplace` |
+
+Include the environment so the policy applies only to the publishing job. The Pages job in the same workflow also requests an OIDC token. GitHub creates the environment on first use. If you configure deployment restrictions, allow release tags and the `main` branch for retries.
+
+Push a tag matching the extension version, such as `v1.11.6`. After tests pass, CI attaches the VSIX to the GitHub release. The publishing job downloads that asset, checks the publisher, extension name and version, then submits it to the Marketplace. After the first successful OIDC publish, you can remove the old `VSCE_TOKEN` Actions secret and revoke the old token if it has no other users.
+
+To retry a Marketplace upload for an existing GitHub release, open **Actions → CI → Run workflow**, select `main` and set `marketplace_tag` to the exact tag, such as `v1.11.5`. This uses the current workflow and the original VSIX, even for releases created before the migration. It skips building, testing and deploying Pages. Leave the field empty for a normal CI run.
 
 ## Cleaning and rebuilding
 

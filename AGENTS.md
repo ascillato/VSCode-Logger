@@ -108,6 +108,7 @@ The log session and log panel are intentionally modular: keep SSH orchestration 
 
 ### Versioning and publishing
 
+* Keep Marketplace Trusted Publishing in the `marketplace` environment of `.github/workflows/deploy.yml`. Only the publishing job uses this environment. Publish the existing GitHub release VSIX with `vsce publish --oidc --packagePath`. For a retry, run CI from `main` with `marketplace_tag` set to the existing release tag. Preserve immutable assets and keep the publisher policy in sync with the workflow filename and environment.
 * Increment the version in `package.json` following semantic versioning: bump the patch version for bug fixes, minor for backward‑compatible feature additions and major for breaking changes.
 * Update the changelog or release notes (if present) whenever you release a new version. Summarize notable changes and migration steps.
 * Before publishing to the VS Code Marketplace, ensure the extension packages successfully (for example `npm run package:vsix` or `make package`, which use a pinned `@vscode/vsce` through `npm exec`). The `vscode:prepublish` hook automatically runs `npm run compile:production`; minification preserves function and class names used by runtime dependencies. Source maps and `docs/images/**` are excluded from the VSIX by `.vscodeignore`; README screenshots load from GitHub. Test that all contributed settings and commands appear in the VS Code UI and that secrets are handled correctly.
