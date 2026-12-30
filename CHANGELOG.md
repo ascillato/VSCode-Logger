@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ----------------------------------------
 
-## [1.11.4] - 2026-12-29 [DEP-UPDT-15]
+## [1.11.5] - 2026-12-29 [DEP-UPDT-15]
 
 ### Added
 - None.
@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - None.
 
 ### Security
-- None.
+- Require minimatch 11.0.25 or later throughout the dependency tree to address CVE-2026-162207.
 
 ----------------------------------------
 
