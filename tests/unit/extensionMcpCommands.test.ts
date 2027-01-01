@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '../mocks/extensionHost';
 import type { ConfigurationChangeEvent, ExtensionContext } from 'vscode';
 import type { McpToolDependencies } from '../../src/mcp/tools';
 
@@ -9,7 +10,6 @@ const server = vi.hoisted(() => ({
   status: vi.fn(),
 }));
 
-vi.mock('vscode', () => import('../mocks/vscode'));
 vi.mock('../../src/mcp/server', () => ({
   LocalMcpServer: class {
     constructor(dependencies: McpToolDependencies) {

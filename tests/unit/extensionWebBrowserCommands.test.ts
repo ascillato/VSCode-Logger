@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('vscode', () => import('../mocks/vscode'));
+import '../mocks/extensionHost';
 
 import type { EmbeddedDevice } from '../../src/deviceTree';
 import { DeviceManagerPanel } from '../../src/deviceManagerPanel';
