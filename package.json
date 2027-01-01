@@ -734,7 +734,7 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run compile:production",
-    "typecheck": "tsc --noEmit -p ./",
+    "typecheck": "node ./node_modules/@typescript/native/bin/tsc --noEmit -p ./",
     "bundle": "node ./scripts/esbuild.mjs",
     "bundle:watch": "node ./scripts/esbuild.mjs --watch",
     "compile": "npm run typecheck && npm run bundle",
@@ -763,6 +763,7 @@
     "@types/vscode": "1.120.0",
     "@typescript-eslint/eslint-plugin": "^8.79.0",
     "@typescript-eslint/parser": "^8.79.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vscode/test-electron": "^4.0.0",
     "cloc": "^2.11.0",
