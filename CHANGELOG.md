@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ----------------------------------------
 
+## [1.11.7] - 2027-01-01 [DEP-UPDT-16]
+
+### Added
+- None.
+
+### Changed
+- None.
+
+### Deprecated
+- None.
+
+### Removed
+- None.
+
+### Fixed
+- None.
+
+### Security
+
+- Update Mocha's `glob` dependency to 15.0.21 to fix file exclusion bypasses and raise the shared `minimatch` minimum to 11.0.33.
+- Update `js-yaml` to 4.3.3 for ESLint to address CVE-2026-162278 and to 5.6.2 for Mocha.
+
+----------------------------------------
+
 ## [1.11.6] - 2026-12-29 [DEP-UPDT-15]
 
 ### Added
