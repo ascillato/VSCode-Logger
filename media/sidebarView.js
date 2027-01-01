@@ -1,7 +1,7 @@
 /**
  * Renders the sidebar Webview listing devices and exposes device actions to the extension host.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  */
 
 (function () {

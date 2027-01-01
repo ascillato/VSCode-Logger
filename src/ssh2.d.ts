@@ -1,7 +1,7 @@
 /**
  * Minimal type declarations for the ssh2 package used by the extension.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

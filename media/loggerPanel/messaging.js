@@ -1,7 +1,7 @@
 /**
  * Handles postMessage traffic between the log panel Webview and the extension host.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  */
 
 const i18n = globalThis.window?.embeddedLoggerI18n || {};

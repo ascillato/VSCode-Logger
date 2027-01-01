@@ -1,7 +1,7 @@
 /**
  * Hosts the log panel Webview and coordinates streaming, presets, and highlights.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

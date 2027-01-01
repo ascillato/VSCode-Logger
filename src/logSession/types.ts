@@ -1,7 +1,7 @@
 /**
  * Shared types for log session orchestration.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

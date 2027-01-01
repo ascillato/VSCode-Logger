@@ -1,7 +1,7 @@
 /**
  * Resolves device and bastion authentication for SSH connections.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 
