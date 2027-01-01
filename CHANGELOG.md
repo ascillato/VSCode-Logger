@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ----------------------------------------
 
+## [1.11.8] - 2027-01-01 [DEP-UPDT-17]
+
+### Added
+- None.
+
+### Changed
+- Update node dependencies.
+- Update copyright year.
+
+### Deprecated
+- None.
+
+### Removed
+- None.
+
+### Fixed
+- None.
+
+### Security
+
+- None.
+
+----------------------------------------
+
 ## [1.11.7] - 2027-01-01 [DEP-UPDT-16]
 
 ### Added
