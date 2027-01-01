@@ -1,7 +1,7 @@
 /**
  * Activates the VSCode-Logger extension and manages device log panels.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

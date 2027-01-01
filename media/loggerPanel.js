@@ -1,7 +1,7 @@
 /**
  * Drives the log panel Webview UI: wiring state, rendering helpers, and message routing.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  */
 
 import {

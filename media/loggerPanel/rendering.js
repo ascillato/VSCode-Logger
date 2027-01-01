@@ -1,7 +1,7 @@
 /**
  * Provides DOM helpers for buttons, toggles, and highlighted log content in the log panel Webview.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  */
 
 const i18n = globalThis.window?.embeddedLoggerI18n || {};

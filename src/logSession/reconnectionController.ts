@@ -1,7 +1,7 @@
 /**
  * Orchestrates retries across endpoints when connecting to a device.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

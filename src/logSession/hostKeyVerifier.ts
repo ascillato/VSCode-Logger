@@ -1,7 +1,7 @@
 /**
  * Computes and validates SSH host key fingerprints for devices and bastions.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

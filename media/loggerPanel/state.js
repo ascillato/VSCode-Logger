@@ -1,7 +1,7 @@
 /**
  * Manages persistent and in-memory state for the log panel Webview.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  */
 
 export const highlightPalette = [

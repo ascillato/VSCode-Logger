@@ -1,7 +1,7 @@
 /**
  * Manages streaming log data to an on-disk file for the log panel.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

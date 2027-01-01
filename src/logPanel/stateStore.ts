@@ -1,7 +1,7 @@
 /**
  * Persists log panel presets and highlight definitions in workspace state.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

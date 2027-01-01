@@ -1,7 +1,7 @@
 /**
  * Persists SSH host fingerprints into workspace configuration and local device state.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

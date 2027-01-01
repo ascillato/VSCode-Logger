@@ -1,7 +1,7 @@
 /**
  * Manages SSH log streaming sessions, host-key verification, and reconnection logic.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  * @packageDocumentation
  */
 

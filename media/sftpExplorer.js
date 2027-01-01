@@ -1,7 +1,7 @@
 /**
  * Implements the SFTP explorer Webview, handling directory listings, selections, and file actions.
  *
- * @copyright Copyright (c) 2025 A. Scillato
+ * @copyright Copyright (c) 2025-2027 A. Scillato
  */
 
 (function () {
